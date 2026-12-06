@@ -371,6 +371,37 @@ def test_ctrl_c_stop():
         expectations = [ProfileTestFileExpectation("*.etl", 1, ETL_MIN_SIZE), EtlContentExpectation("*.etl", etl_content_predicates)]
         evaluate_profile_test(list_files_in_dir(fixture.outdir), expectations)
 
+@testcase(suite = _profile_suite, name = "Profiling stopped with stop event", fixture = ProfileTestsFixture())
+def test_stop_event():
+    stop_event_name = f"Local\\etwprof-test-stop-{os.getpid()}"
+    with Win32NamedEvent(stop_event_name) as stop_event, PTHProcess() as pth, pth.get_event_for_sync() as e, \
+         EtwprofProcess.attach_to_profilee(PTH_EXE_NAME,
+                                           fixture.outfile,
+                                           [f"--stopevent={stop_event_name}"]) as etwprof:
+        wait_for_etwprof_session()
+
+        stop_event.signal()
+
+        # Due to the stop event, etwprof should finish *before* the profiled process
+        etwprof.check()
+
+        e.signal()
+        pth.check()
+
+        expectations = [ProfileTestFileExpectation("*.etl", 1, ETL_MIN_SIZE)]
+        evaluate_profile_test(list_files_in_dir(fixture.outdir), expectations)
+
+@testcase(suite = _profile_suite, name = "Stop event does not exist", fixture = ProfileTestsFixture())
+def test_stop_event_does_not_exist():
+    with PTHProcess() as pth, pth.get_event_for_sync() as e, \
+         EtwprofProcess.attach_to_profilee(PTH_EXE_NAME, fixture.outfile, ["--stopevent=Local\\etwprof-test-no-such-event"]) as etwprof:
+        etwprof.wait()
+
+        assert_neq(etwprof.exitcode, 0)
+
+        e.signal()
+        pth.check()
+
 @testcase(suite = _profile_suite, name = "ETW session killed", fixture = ProfileTestsFixture())
 def test_etw_session_killed():
     # Start PTH (since we never signal its event, it will wait forever), then we pull the rug from under etwprof
@@ -406,6 +437,28 @@ def test_emulate_mode():
         etwprof.check()
 
     evaluate_simple_profile_test([fixture.outfile], fixture.outfile, [ProcessInfo(PTH_EXE_NAME, target_pid)])
+
+@testcase(suite = _profile_suite, name = "Output to log file", fixture = ProfileTestsFixture())
+def test_log_file():
+    log_file_path = create_temp_file("")
+    try:
+        with PTHProcess() as pth, pth.get_event_for_sync() as e, \
+             EtwprofProcess.attach_to_profilee(PTH_EXE_NAME,
+                                               fixture.outfile,
+                                               [f"--logfile={log_file_path}"]) as etwprof:
+            wait_for_etwprof_session()
+
+            e.signal()
+            pth.check()
+            etwprof.check()
+
+            expectations = [ProfileTestFileExpectation("*.etl", 1, ETL_MIN_SIZE)]
+            evaluate_profile_test(list_files_in_dir(fixture.outdir), expectations)
+
+        with open(log_file_path, encoding = "utf-8") as log_file:
+            assert_true("FINISHED" in log_file.read())
+    finally:
+        os.remove(log_file_path)
 
 @testcase(suite = _profile_suite, name = "Compression with 7z", fixture = ProfileTestsFixture())
 def test_compression_7z():

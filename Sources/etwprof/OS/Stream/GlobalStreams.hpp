@@ -1,12 +1,18 @@
 #ifndef ETWP_GLOBAL_STREAMS_HPP
 #define ETWP_GLOBAL_STREAMS_HPP
 
-#include "ConsoleOStream.hpp"
+#include "OStream.hpp"
+
+#include <windows.h>
 
 namespace ETWP {
 
-ConsoleOStream& COut ();
-ConsoleOStream& CErr ();
+// These might be called once before using COut() or CErr()
+void InitCOut (HANDLE handle = INVALID_HANDLE_VALUE);
+void InitCErr (HANDLE handle = INVALID_HANDLE_VALUE);
+
+OStream& COut ();
+OStream& CErr ();
 
 }
 

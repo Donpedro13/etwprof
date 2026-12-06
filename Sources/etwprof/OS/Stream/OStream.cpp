@@ -1,4 +1,4 @@
-#include "ConsoleOStream.hpp"
+#include "OStream.hpp"
 
 #include <memory>
 #include <stdexcept>
@@ -85,33 +85,44 @@ constexpr WORD kBackgroundBits = BACKGROUND_BLUE        |
 
 }   // namespace
 
-ConsoleOStream::ConsoleOStream (StdHandle handle,
-                                Encoding encoding/* = Encoding::Automatic*/):
-    m_stdHandle (GetStdHandle (static_cast<DWORD> (handle))),
-    m_encoding (encoding)
+OStream::OStream (HANDLE handle):
+    m_handle (handle),
+	m_pTee (nullptr) 
 {
-    if (ETWP_ERROR (handle != StdHandle::StdOut && handle != StdHandle::StdErr))
-        throw std::runtime_error ("ConsoleOStream constructed with invalid StdHandle");
-
-    if (ETWP_ERROR (m_stdHandle == INVALID_HANDLE_VALUE))
-        throw std::runtime_error ("GetStdHandle returned INVALID_HANDLE_VALUE");
+    if (ETWP_ERROR (m_handle == INVALID_HANDLE_VALUE))
+        throw std::runtime_error ("Invalid handle");
 
     InitType ();
     ResolveEncoding ();
 
     CONSOLE_SCREEN_BUFFER_INFO consoleBufferInfo;
-    GetConsoleScreenBufferInfo (m_stdHandle, &consoleBufferInfo);
+    GetConsoleScreenBufferInfo (m_handle, &consoleBufferInfo);
 
     m_origBgColor = consoleBufferInfo.wAttributes & kBackgroundBits;
     m_origFgColor = consoleBufferInfo.wAttributes & kForegroundBits;
 }
 
-ConsoleOStream::Type ConsoleOStream::GetType () const
+OStream::Type OStream::GetType () const
 {
     return m_type;
 }
 
-void ConsoleOStream::Write (const std::wstring& string)
+void OStream::Tee (OStream* pStream)
+{
+    for (OStream* pCurrent = pStream; pCurrent != nullptr; pCurrent = pCurrent->m_pTee) {
+        if (ETWP_ERROR (pCurrent == this))  // Would cause infinite output duplication
+            return;
+    }
+
+    m_pTee = pStream;
+}
+
+void OStream::Write (const std::wstring& string)
+{
+    Broadcast (&OStream::WriteImpl, string);
+}
+
+void OStream::WriteImpl (const std::wstring& string)
 {
     if (m_encoding == Encoding::UTF_16) {
         if (GetType () == Type::Console) {
@@ -145,33 +156,38 @@ void ConsoleOStream::Write (const std::wstring& string)
     }
 }
 
-void ConsoleOStream::WriteLine (const std::wstring& string)
+void OStream::WriteLine (const std::wstring& string)
 {
     Write (string + EOL);
 }
 
-void ConsoleOStream::Write (const wchar_t* pString)
+void OStream::Write (const wchar_t* pString)
 {
     Write (std::wstring (pString));
 }
 
-void ConsoleOStream::WriteLine (const wchar_t* pString)
+void OStream::WriteLine (const wchar_t* pString)
 {
     WriteLine (std::wstring (pString));
 }
 
-void ConsoleOStream::Write (wchar_t wChar)
+void OStream::Write (wchar_t wChar)
 {
     Write (std::wstring (1, wChar));
 }
 
-void ConsoleOStream::ClearLine ()
+void OStream::ClearLine ()
+{
+    Broadcast (&OStream::ClearLineImpl);
+}
+
+void OStream::ClearLineImpl ()
 {
     if (m_type != Type::Console)
         return;
 
     CONSOLE_SCREEN_BUFFER_INFO csbi;
-    if (ETWP_ERROR (!GetConsoleScreenBufferInfo (m_stdHandle, &csbi)))
+    if (ETWP_ERROR (!GetConsoleScreenBufferInfo (m_handle, &csbi)))
         return;
 
     const DWORD lineLength = csbi.dwSize.X;
@@ -179,126 +195,140 @@ void ConsoleOStream::ClearLine ()
     lineStartCoord.X = 0;
 
     // Writing \r would also work, but we have lineStartCoord at hand already...
-    if (ETWP_ERROR (!SetConsoleCursorPosition (m_stdHandle, lineStartCoord)))
+    if (ETWP_ERROR (!SetConsoleCursorPosition (m_handle, lineStartCoord)))
         return;
 
     DWORD nCharsWritten = 0;
-    if (ETWP_ERROR (!FillConsoleOutputCharacterW (m_stdHandle, L' ', lineLength, lineStartCoord, &nCharsWritten)))
+    if (ETWP_ERROR (!FillConsoleOutputCharacterW (m_handle, L' ', lineLength, lineStartCoord, &nCharsWritten)))
         return;
 
     ETWP_ASSERT (nCharsWritten == lineLength);
 
-    ETWP_VERIFY (SetConsoleCursorPosition (m_stdHandle, lineStartCoord));
+    ETWP_VERIFY (SetConsoleCursorPosition (m_handle, lineStartCoord));
 }
 
-ConsoleOStream& ConsoleOStream::operator<< (const std::wstring& string)
+OStream& OStream::operator<< (const std::wstring& string)
 {
     Write (string);
 
     return *this;
 }
 
-ConsoleOStream& ConsoleOStream::operator<< (const wchar_t* pString)
+OStream& OStream::operator<< (const wchar_t* pString)
 {
     Write (pString);
 
     return *this;
 }
 
-ConsoleOStream& ConsoleOStream::operator<< (wchar_t wChar)
+OStream& OStream::operator<< (wchar_t wChar)
 {
     Write (wChar);
 
     return *this;
 }
 
-ConsoleOStream& ConsoleOStream::operator<< (OStreamManipulator manipulator)
+OStream& OStream::operator<< (OStreamManipulator manipulator)
 {
     manipulator (this);
 
     return *this;
 }
 
-void ConsoleOStream::ResetColors ()
+void OStream::ResetColors ()
 {
-    if (m_type != Type::Console)
-        return;
-
-    ResetForegroundColor ();
-    ResetBackgroundColor ();
+	ResetForegroundColor ();
+	ResetBackgroundColor ();
 }
 
-void ConsoleOStream::SetForegroundColor (ConsoleColor newColor)
+void OStream::SetForegroundColor (ConsoleColor newColor)
+{
+	Broadcast (&OStream::SetForegroundColorImpl, newColor);
+}
+
+void OStream::SetBackgroundColor (ConsoleColor newColor)
+{
+	Broadcast (&OStream::SetBackgroundColorImpl, newColor);
+}
+
+void OStream::ResetForegroundColor ()
+{
+	Broadcast (&OStream::ResetForegroundColorImpl);
+}
+
+void OStream::ResetBackgroundColor ()
+{
+	Broadcast (&OStream::ResetBackgroundColorImpl);
+}
+
+void OStream::SetForegroundColorImpl (ConsoleColor newColor)
 {
 	if (m_type != Type::Console)
 		return;
 
-    ResetForegroundColor ();
+	ResetForegroundColorImpl ();
 
     CONSOLE_SCREEN_BUFFER_INFO consoleBufferInfo;
-    GetConsoleScreenBufferInfo (m_stdHandle, &consoleBufferInfo);
+    GetConsoleScreenBufferInfo (m_handle, &consoleBufferInfo);
 
     WORD newAttributes = ClearForegroundColor(consoleBufferInfo.wAttributes);
     newAttributes |= ForegroundColorMap[static_cast<size_t> (newColor)];
 
-    SetConsoleTextAttribute (m_stdHandle, newAttributes);
+    SetConsoleTextAttribute (m_handle, newAttributes);
 }
 
-void ConsoleOStream::SetBackgroundColor (ConsoleColor newColor)
+void OStream::SetBackgroundColorImpl (ConsoleColor newColor)
 {
 	if (m_type != Type::Console)
 		return;
 
     CONSOLE_SCREEN_BUFFER_INFO consoleBufferInfo;
-    GetConsoleScreenBufferInfo (m_stdHandle, &consoleBufferInfo);
+    GetConsoleScreenBufferInfo (m_handle, &consoleBufferInfo);
 
     WORD newAttributes = ClearBackgroundColor(consoleBufferInfo.wAttributes);
     newAttributes |= BackgroundColorMap[static_cast<size_t> (newColor)];
 
-    SetConsoleTextAttribute (m_stdHandle, newAttributes);
+    SetConsoleTextAttribute (m_handle, newAttributes);
 }
 
-void ConsoleOStream::ResetForegroundColor ()
+void OStream::ResetForegroundColorImpl ()
 {
 	if (m_type != Type::Console)
 		return;
 
     CONSOLE_SCREEN_BUFFER_INFO consoleBufferInfo;
-    GetConsoleScreenBufferInfo (m_stdHandle, &consoleBufferInfo);
+    GetConsoleScreenBufferInfo (m_handle, &consoleBufferInfo);
     WORD newAttributes = ClearForegroundColor (consoleBufferInfo.wAttributes);
     newAttributes |= m_origFgColor;
 
-    SetConsoleTextAttribute (m_stdHandle, newAttributes);
+    SetConsoleTextAttribute (m_handle, newAttributes);
 }
 
-void ConsoleOStream::ResetBackgroundColor ()
+void OStream::ResetBackgroundColorImpl ()
 {
 	if (m_type != Type::Console)
 		return;
 
     CONSOLE_SCREEN_BUFFER_INFO consoleBufferInfo;
-    GetConsoleScreenBufferInfo (m_stdHandle, &consoleBufferInfo);
+    GetConsoleScreenBufferInfo (m_handle, &consoleBufferInfo);
     WORD newAttributes = ClearBackgroundColor (consoleBufferInfo.wAttributes);
     newAttributes |= m_origBgColor;
 
-    SetConsoleTextAttribute (m_stdHandle, newAttributes);
+    SetConsoleTextAttribute (m_handle, newAttributes);
 }
 
-WORD ConsoleOStream::ClearForegroundColor (WORD attributes)
+WORD OStream::ClearForegroundColor (WORD attributes)
 {
     return attributes & ~kForegroundBits;
 }
 
-WORD ConsoleOStream::ClearBackgroundColor (WORD attributes)
+WORD OStream::ClearBackgroundColor (WORD attributes)
 {
     return attributes & ~kBackgroundBits;
 }
 
-void ConsoleOStream::ResolveEncoding ()
+void OStream::ResolveEncoding ()
 {
-    if (m_encoding != Encoding::Automatic)
-        return;
-
     // In case of a console, we output UTF-16, UTF-8 otherwise (file, pipe, etc.)
     switch (GetType ()) {
         case Type::Console:
@@ -312,9 +342,9 @@ void ConsoleOStream::ResolveEncoding ()
     }
 }
 
-void ConsoleOStream::InitType ()
+void OStream::InitType ()
 {
-	DWORD type = GetFileType (m_stdHandle);
+	DWORD type = GetFileType (m_handle);
 	if (type == FILE_TYPE_DISK) {
 		m_type = Type::File;
 	}
@@ -323,27 +353,27 @@ void ConsoleOStream::InitType ()
 	} else {
         // Note: FILE_TYPE_CHAR could be other types than just console, so we (ab)use GetConsoleMode instead...
 		DWORD dummy;
-        m_type = GetConsoleMode (m_stdHandle, &dummy) ? Type::Console : Type::Other;
+        m_type = GetConsoleMode (m_handle, &dummy) ? Type::Console : Type::Other;
 	}
 }
 
-void ConsoleOStream::WriteBytesThroughFile (const void* pBytes, DWORD nBytes)
+void OStream::WriteBytesThroughFile (const void* pBytes, DWORD nBytes)
 {
-    ETWP_VERIFY (WriteFile (m_stdHandle, pBytes, nBytes, nullptr, nullptr));
+    ETWP_VERIFY (WriteFile (m_handle, pBytes, nBytes, nullptr, nullptr));
 }
 
-void ConsoleOStream::WriteUTF16ThroughConsole (const wchar_t* pString)
+void OStream::WriteUTF16ThroughConsole (const wchar_t* pString)
 {
-    ETWP_VERIFY (WriteConsoleW (m_stdHandle,
+    ETWP_VERIFY (WriteConsoleW (m_handle,
                                 pString,
                                 static_cast<DWORD> (wcslen (pString)),
                                 nullptr,
                                 nullptr));
 }
 
-void ConsoleOStream::WriteANSIThroughConsole (const char* pString)
+void OStream::WriteANSIThroughConsole (const char* pString)
 {
-    ETWP_VERIFY (WriteConsoleA (m_stdHandle,
+    ETWP_VERIFY (WriteConsoleA (m_handle,
                                 pString,
                                 static_cast<DWORD> (strlen (pString)),
                                 nullptr,

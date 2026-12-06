@@ -62,6 +62,10 @@ def test_profile_command():
 
     expect_zero(_run_command_line_test(_create_valid_profile_args(["--scache"])))
 
+    expect_zero(_run_command_line_test(_create_valid_profile_args(["--stopevent=Local\\etwprof-test-stop"])))
+    expect_zero(_run_command_line_test(_create_valid_profile_args(["--logfile=%TMP%\\etwprof-test.log"])))
+    expect_zero(_run_command_line_test(["profile", "--outdir=C:\\", "--stopevent=SomeEvent", "--logfile=C:\\etwprof.log", "--", get_cmd_path()]))
+
 class _RealWorldTestsFixture:
     def setup(self):
         self.dir = create_temp_dir()
@@ -113,6 +117,16 @@ def test_profile_erroneous():
     expect_nonzero(_run_command_line_test(_create_valid_profile_args(["--rate=1236548"])))
     expect_nonzero(_run_command_line_test(_create_valid_profile_args(["--rate=ABC"])))
     expect_nonzero(_run_command_line_test(_create_valid_profile_args(["--rate=-3"])))
+
+    # Stop event
+    expect_nonzero(_run_command_line_test(_create_valid_profile_args(["--stopevent="])))
+    expect_nonzero(_run_command_line_test(["--stopevent=SomeEvent"]))   # Only valid for profiling
+
+    # Log file
+    expect_nonzero(_run_command_line_test(["--logfile=C:\\etwprof.log"]))   # Only valid for profiling
+    expect_nonzero(_run_command_line_test(_create_valid_profile_args(["--logfile="])))
+    expect_nonzero(_run_command_line_test(_create_valid_profile_args(["--logfile=C:\\this_folder_does_not_exist\\1.log"])))
+    expect_nonzero(_run_command_line_test(_create_valid_profile_args(["--logfile=C:\\Windows"])))   # Folder instead of a file
 
 class _RespFileFixture:
     def setup(self):

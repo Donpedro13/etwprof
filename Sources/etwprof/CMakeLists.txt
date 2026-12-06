@@ -52,8 +52,8 @@ SET(etwprof_sources
 
 		${CMAKE_CURRENT_SOURCE_DIR}/OS/Stream/OStreamManipulators.hpp
 		${CMAKE_CURRENT_SOURCE_DIR}/OS/Stream/OStreamManipulators.cpp
-		${CMAKE_CURRENT_SOURCE_DIR}/OS/Stream/ConsoleOStream.cpp
-		${CMAKE_CURRENT_SOURCE_DIR}/OS/Stream/ConsoleOStream.hpp
+		${CMAKE_CURRENT_SOURCE_DIR}/OS/Stream/OStream.cpp
+		${CMAKE_CURRENT_SOURCE_DIR}/OS/Stream/OStream.hpp
 		${CMAKE_CURRENT_SOURCE_DIR}/OS/Stream/GlobalStreams.cpp
 		${CMAKE_CURRENT_SOURCE_DIR}/OS/Stream/GlobalStreams.hpp
 		${CMAKE_CURRENT_SOURCE_DIR}/OS/Stream/StreamCommon.hpp

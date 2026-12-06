@@ -1,190 +1,190 @@
 #include "OStreamManipulators.hpp"
 
-#include "ConsoleOStream.hpp"
+#include "OStream.hpp"
 
 namespace ETWP {
 
-void Clearl (ConsoleOStream* stream)
+void Clearl (OStream* stream)
 {
     stream->ClearLine ();
 }
 
-void Endl (ConsoleOStream* stream)
+void Endl (OStream* stream)
 {
     stream->Write (EOL);
 }
 
-void ColorReset (ConsoleOStream* stream)
+void ColorReset (OStream* stream)
 {
     stream->ResetColors ();
 }
 
-void FgColorReset (ConsoleOStream* stream)
+void FgColorReset (OStream* stream)
 {
     stream->ResetForegroundColor ();
 }
 
-void FgColorBlack (ConsoleOStream* stream)
+void FgColorBlack (OStream* stream)
 {
     stream->SetForegroundColor (ConsoleColor::Black);
 }
 
-void FgColorBlue (ConsoleOStream* stream)
+void FgColorBlue (OStream* stream)
 {
     stream->SetForegroundColor (ConsoleColor::Blue);
 }
 
-void FgColorDarkBlue (ConsoleOStream* stream)
+void FgColorDarkBlue (OStream* stream)
 {
     stream->SetForegroundColor (ConsoleColor::DarkBlue);
 }
 
-void FgColorCyan (ConsoleOStream* stream)
+void FgColorCyan (OStream* stream)
 {
     stream->SetForegroundColor (ConsoleColor::Cyan);
 }
 
-void FgColorDarkCyan (ConsoleOStream* stream)
+void FgColorDarkCyan (OStream* stream)
 {
     stream->SetForegroundColor (ConsoleColor::DarkCyan);
 }
 
-void FgColorGray (ConsoleOStream* stream)
+void FgColorGray (OStream* stream)
 {
     stream->SetForegroundColor (ConsoleColor::Gray);
 }
 
-void FgColorDarkGray (ConsoleOStream* stream)
+void FgColorDarkGray (OStream* stream)
 {
     stream->SetForegroundColor (ConsoleColor::DarkGray);
 }
 
-void FgColorGreen (ConsoleOStream* stream)
+void FgColorGreen (OStream* stream)
 {
     stream->SetForegroundColor (ConsoleColor::Green);
 }
 
-void FgColorDarkGreen (ConsoleOStream* stream)
+void FgColorDarkGreen (OStream* stream)
 {
     stream->SetForegroundColor (ConsoleColor::DarkGreen);
 }
 
-void FgColorMagenta (ConsoleOStream* stream)
+void FgColorMagenta (OStream* stream)
 {
     stream->SetForegroundColor (ConsoleColor::Magenta);
 }
 
-void FgColorDarkMagenta (ConsoleOStream* stream)
+void FgColorDarkMagenta (OStream* stream)
 {
     stream->SetForegroundColor (ConsoleColor::DarkMagenta);
 }
 
-void FgColorRed (ConsoleOStream* stream)
+void FgColorRed (OStream* stream)
 {
     stream->SetForegroundColor (ConsoleColor::Red);
 }
 
-void FgColorDarkRed (ConsoleOStream* stream)
+void FgColorDarkRed (OStream* stream)
 {
     stream->SetForegroundColor (ConsoleColor::DarkRed);
 }
 
-void FgColorWhite (ConsoleOStream* stream)
+void FgColorWhite (OStream* stream)
 {
     stream->SetForegroundColor (ConsoleColor::White);
 }
 
-void FgColorYellow (ConsoleOStream* stream)
+void FgColorYellow (OStream* stream)
 {
     stream->SetForegroundColor (ConsoleColor::Yellow);
 }
 
-void FgColorDarkYellow (ConsoleOStream* stream)
+void FgColorDarkYellow (OStream* stream)
 {
     stream->SetForegroundColor (ConsoleColor::DarkYellow);
 }
 
-void BgColorReset (ConsoleOStream* stream)
+void BgColorReset (OStream* stream)
 {
     stream->ResetBackgroundColor ();
 }
 
-void BgColorBlack (ConsoleOStream* stream)
+void BgColorBlack (OStream* stream)
 {
     stream->SetBackgroundColor (ConsoleColor::Black);
 }
 
-void BgColorBlue (ConsoleOStream* stream)
+void BgColorBlue (OStream* stream)
 {
     stream->SetBackgroundColor (ConsoleColor::Blue);
 }
 
-void BgColorDarkBlue (ConsoleOStream* stream)
+void BgColorDarkBlue (OStream* stream)
 {
     stream->SetBackgroundColor (ConsoleColor::DarkBlue);
 }
 
-void BgColorCyan (ConsoleOStream* stream)
+void BgColorCyan (OStream* stream)
 {
     stream->SetBackgroundColor (ConsoleColor::Cyan);
 }
 
-void BgColorDarkCyan (ConsoleOStream* stream)
+void BgColorDarkCyan (OStream* stream)
 {
     stream->SetBackgroundColor (ConsoleColor::DarkCyan);
 }
 
-void BgColorGray (ConsoleOStream* stream)
+void BgColorGray (OStream* stream)
 {
     stream->SetBackgroundColor (ConsoleColor::Gray);
 }
 
-void BgColorDarkGray (ConsoleOStream* stream)
+void BgColorDarkGray (OStream* stream)
 {
     stream->SetBackgroundColor (ConsoleColor::DarkGray);
 }
 
-void BgColorGreen (ConsoleOStream* stream)
+void BgColorGreen (OStream* stream)
 {
     stream->SetBackgroundColor (ConsoleColor::Green);
 }
 
-void BgColorDarkGreen (ConsoleOStream* stream)
+void BgColorDarkGreen (OStream* stream)
 {
     stream->SetBackgroundColor (ConsoleColor::DarkGreen);
 }
 
-void BgColorMagenta (ConsoleOStream* stream)
+void BgColorMagenta (OStream* stream)
 {
     stream->SetBackgroundColor (ConsoleColor::Magenta);
 }
 
-void BgColorDarkMagenta (ConsoleOStream* stream)
+void BgColorDarkMagenta (OStream* stream)
 {
     stream->SetBackgroundColor (ConsoleColor::DarkMagenta);
 }
 
-void BgColorRed (ConsoleOStream* stream)
+void BgColorRed (OStream* stream)
 {
     stream->SetBackgroundColor (ConsoleColor::Red);
 }
 
-void BgColorDarkRed (ConsoleOStream* stream)
+void BgColorDarkRed (OStream* stream)
 {
     stream->SetBackgroundColor (ConsoleColor::DarkRed);
 }
 
-void BgColorWhite (ConsoleOStream* stream)
+void BgColorWhite (OStream* stream)
 {
     stream->SetBackgroundColor (ConsoleColor::White);
 }
 
-void BgColorYellow (ConsoleOStream* stream)
+void BgColorYellow (OStream* stream)
 {
     stream->SetBackgroundColor (ConsoleColor::Yellow);
 }
 
-void BgColorDarkYellow (ConsoleOStream* stream)
+void BgColorDarkYellow (OStream* stream)
 {
     stream->SetBackgroundColor (ConsoleColor::DarkYellow);
 }

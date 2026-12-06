@@ -30,6 +30,7 @@ struct ApplicationRawArguments {
     bool stackCache = false;
     bool startCommandLine = false;
     bool noAction = false;
+    bool logFile = false;
 
     std::wstring outputValue;
     std::wstring samplingRateValue;
@@ -39,6 +40,7 @@ struct ApplicationRawArguments {
     std::wstring minidumpFlagsValue;
     std::wstring userProvidersValue;
     std::wstring startCommandLineValue;
+    std::wstring logFileValue;
 };
 
 struct ApplicationArguments {
@@ -97,6 +99,7 @@ struct ApplicationArguments {
     std::vector<UserProviderInfo> userProviderInfos;
     TargetMode                    targetMode = TargetMode::None;
     std::wstring                  processToStartCommandLine;
+    std::wstring                  logFilePath;
 };
 
 bool ParseArguments (const std::vector<std::wstring>& arguments,
