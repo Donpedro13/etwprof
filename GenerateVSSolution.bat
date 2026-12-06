@@ -17,10 +17,10 @@ IF /I "%PROCESSOR_ARCHITECTURE%"=="ARM64" (
     SET "ARCHITECTURE=ARM64"
 )
 
-:: Call cmake with the Visual Studio 2022 generator, and use the detected toolset
+:: Call cmake with the Visual Studio 2026 generator, and use the detected toolset
 :: MSBuild 18 requires an output path even for CMake's VCTargetsPath probe project
 SET "BaseOutputPath=%~dp0IDE\%~1\CMakeFiles\MSBuild\"
-cmake -G "Visual Studio 17 2022" -A "%ARCHITECTURE%" -T host=%ARCHITECTURE% %~dp0
+cmake -G "Visual Studio 18 2026" -A "%ARCHITECTURE%" -T host=%ARCHITECTURE% %~dp0
 
 :: Change back to the original current directory
 popd
