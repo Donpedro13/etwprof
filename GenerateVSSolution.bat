@@ -17,8 +17,8 @@ IF /I "%PROCESSOR_ARCHITECTURE%"=="ARM64" (
     SET "ARCHITECTURE=ARM64"
 )
 
-:: Call cmake with the Visual Studio 2022 generator, and use the detected toolset
-cmake -G "Visual Studio 17 2022" -A "%ARCHITECTURE%" -T host=%ARCHITECTURE% %~dp0
+:: Call cmake with the Visual Studio 2026 generator, and use the detected toolset
+cmake -G "Visual Studio 18 2026" -A "%ARCHITECTURE%" -T host=%ARCHITECTURE% %~dp0
 
 :: Change back to the original current directory
 popd
