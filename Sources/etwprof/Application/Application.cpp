@@ -117,6 +117,35 @@ Application::Application ()
 Application::~Application ()
 {
     UninitCOM ();
+
+    m_pLogFileStream.reset ();
+
+    if (m_hLogFile != INVALID_HANDLE_VALUE)
+        CloseHandle (m_hLogFile);
+}
+
+bool Application::TeeOutputToLogFile ()
+{
+    // Both stdout and stderr are duplicated to the same file
+    m_hLogFile = CreateFileW (m_args.logFilePath.c_str (),
+                              GENERIC_WRITE,
+                              FILE_SHARE_READ,
+                              nullptr,
+                              CREATE_ALWAYS,
+                              FILE_ATTRIBUTE_NORMAL,
+                              nullptr);
+    if (m_hLogFile == INVALID_HANDLE_VALUE) {
+        Log (LogSeverity::Error, L"Unable to create log file \"" + m_args.logFilePath + L"\"!");
+
+        return false;
+    }
+
+    m_pLogFileStream = std::make_unique<OStream> (m_hLogFile);
+
+    COut ().Tee (m_pLogFileStream.get ());
+    CErr ().Tee (m_pLogFileStream.get ());
+
+    return true;
 }
 
 BOOL WINAPI Application::CtrlHandler (DWORD fdwCtrlType)
@@ -148,6 +177,10 @@ int Application::Run ()
 {
     if (m_args.noAction)    // "Hidden" option for testing command line arguments
         return 0;
+
+    // Quirk: argument parsing errors are reported before this point, so they never reach the log file
+    if (!m_args.logFilePath.empty () && !TeeOutputToLogFile ())
+        return int (GlobalErrorCodes::InitializationError);
 
     if (m_args.verbose)
         SetMinLogSeverity (LogSeverity::Info);
@@ -203,9 +236,9 @@ void Application::PrintUsage () const
         LR"(etwprof
 
   Usage:
-    etwprof profile --target=<PID_or_name> (--output=<file_path> | --outdir=<dir_path>) [--mdump [--mflags]] [--compress=<mode>] [--enable=<args>] [--cswitch] [--rate=<profile_rate>] [--nologo] [--verbose] [--debug] [--scache] [--children [--waitchildren]]
-    etwprof profile (--output=<file_path> | --outdir=<dir_path>) [--compress=<mode>] [--enable=<args>] [--cswitch] [--rate=<profile_rate>] [--nologo] [--verbose] [--debug] [--scache] [--children [--waitchildren]] -- <process_path> [<process_args>...]
-    etwprof profile --emulate=<ETL_path> --target=<PID> (--output=<file_path> | --outdir=<dir_path>) [--compress=<mode>] [--enable=<args>] [--cswitch] [--nologo] [--verbose] [--debug] [--children]
+    etwprof profile --target=<PID_or_name> (--output=<file_path> | --outdir=<dir_path>) [--mdump [--mflags]] [--compress=<mode>] [--enable=<args>] [--cswitch] [--rate=<profile_rate>] [--nologo] [--verbose] [--debug] [--scache] [--children [--waitchildren]] [--logfile=<path>]
+    etwprof profile (--output=<file_path> | --outdir=<dir_path>) [--compress=<mode>] [--enable=<args>] [--cswitch] [--rate=<profile_rate>] [--nologo] [--verbose] [--debug] [--scache] [--children [--waitchildren]] [--logfile=<path>] -- <process_path> [<process_args>...]
+    etwprof profile --emulate=<ETL_path> --target=<PID> (--output=<file_path> | --outdir=<dir_path>) [--compress=<mode>] [--enable=<args>] [--cswitch] [--nologo] [--verbose] [--debug] [--children] [--logfile=<path>]
     etwprof --help
     etwprof --version
 
@@ -227,6 +260,7 @@ void Application::PrintUsage () const
     --enable=<args>  Format: (<GUID>|<RegisteredName>|*<Name>)[:KeywordBitmask[:MaxLevel['stack']]][+...]
     --scache         Enable ETW stack caching
     --cswitch        Collect context switch events as well
+    --logfile=<l>    Also write all output to the given file
     --emulate=<f>    Debugging feature. Do not start a real time ETW session, use an already existing ETL file as input
 )";
 
@@ -509,7 +543,8 @@ bool Application::DoProfile ()
         suspendedTargetKiller.Deactivate ();
     }
 
-    ProgressFeedback::Style feebackStyle = COut ().GetType () == ConsoleOStream::Type::Console ?
+    // Only output animated progress, if cout is a console (spams and looks weird in a file)
+    ProgressFeedback::Style feebackStyle = COut ().GetType () == OStream::Type::Console && m_pLogFileStream == nullptr ?
                                            ProgressFeedback::Style::Animated : ProgressFeedback::Style::Static;
     
     size_t nProcessesProfiling = targetProcessInfos.size ();

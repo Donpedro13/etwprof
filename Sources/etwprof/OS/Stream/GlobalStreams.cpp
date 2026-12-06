@@ -1,19 +1,19 @@
 #include "GlobalStreams.hpp"
 
-#include "ConsoleOStream.hpp"
+#include "OStream.hpp"
 
 namespace ETWP {
 
-ConsoleOStream& COut ()
+OStream& COut ()
 {
-    static ConsoleOStream gCOut (StdHandle::StdOut);
+    static OStream gCOut (GetStdHandle (STD_OUTPUT_HANDLE));
 
     return gCOut;
 }
 
-ConsoleOStream& CErr ()
+OStream& CErr ()
 {
-    static ConsoleOStream gCErr (StdHandle::StdErr);
+    static OStream gCErr (GetStdHandle (STD_ERROR_HANDLE));
 
     return gCErr;
 }

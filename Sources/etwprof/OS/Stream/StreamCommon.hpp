@@ -5,12 +5,6 @@
 
 namespace ETWP {
 
-enum class StdHandle : DWORD {
-    StdIn = STD_INPUT_HANDLE,
-    StdOut = STD_OUTPUT_HANDLE,
-    StdErr = STD_ERROR_HANDLE
-};
-
 enum class ConsoleColor : size_t {
     Black,
     Blue,

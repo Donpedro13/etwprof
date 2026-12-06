@@ -1,5 +1,5 @@
-#ifndef ETWP_CONSOLE_OSTREAM_HPP
-#define ETWP_CONSOLE_OSTREAM_HPP    
+#ifndef ETWP_OSTREAM_HPP
+#define ETWP_OSTREAM_HPP    
 
 #include <memory>
 #include <string>
@@ -11,10 +11,10 @@
 
 namespace ETWP {
 
-// Unbuffered stream that outputs to a "console-like" output
+// Unbuffered output stream with a HANDLE target
 // If this class turns out to be a bottleneck, there is plenty of room
 //   for optimizations, and/or we could introduce buffering.
-class ConsoleOStream final {
+class OStream final {
 public:
     enum class Encoding {
         Automatic,
@@ -30,12 +30,12 @@ public:
         Other
     };
 
-    explicit ConsoleOStream (StdHandle handle,
-                             Encoding encoding = Encoding::Automatic);
+	// The HANDLE is not owned by this class
+    explicit OStream (HANDLE handle);
 
     // Disabled operations
-    ConsoleOStream () = delete;
-    ETWP_DISABLE_COPY_AND_MOVE (ConsoleOStream);
+    OStream () = delete;
+    ETWP_DISABLE_COPY_AND_MOVE (OStream);
 
     Type GetType () const;
 
@@ -45,12 +45,16 @@ public:
     void WriteLine (const wchar_t* pString);
     void Write (wchar_t wChar);
 
+    // Duplicate all output to pStream (which may be of a different Type), or
+    //   stop duplicating if pStream is nullptr. pStream must outlive the tee.
+    void Tee (OStream* pStream);
+
     void ClearLine ();
 
-    ConsoleOStream& operator<< (const std::wstring& string);
-    ConsoleOStream& operator<< (const wchar_t* pString);
-    ConsoleOStream& operator<< (wchar_t wChar);
-    ConsoleOStream& operator<< (OStreamManipulator manipulator);
+    OStream& operator<< (const std::wstring& string);
+    OStream& operator<< (const wchar_t* pString);
+    OStream& operator<< (wchar_t wChar);
+    OStream& operator<< (OStreamManipulator manipulator);
 
     void SetForegroundColor (ConsoleColor newColor);
     void SetBackgroundColor (ConsoleColor newColor);
@@ -59,16 +63,32 @@ public:
     void ResetBackgroundColor ();
 
 private:
-    HANDLE   m_stdHandle = INVALID_HANDLE_VALUE;
+    HANDLE   m_handle = INVALID_HANDLE_VALUE;
     Encoding m_encoding;
     Type     m_type;
 
     WORD     m_origBgColor;
     WORD     m_origFgColor;
 
+    OStream* m_pTee;
+
+    // For Tee support
+    template <typename... Params, typename... Args>
+    void Broadcast (void (OStream::*impl)(Params...), const Args&... args)
+    {
+        for (OStream* pStream = this; pStream != nullptr; pStream = pStream->m_pTee)
+            (pStream->*impl) (args...);
+    }
+
+    void WriteImpl (const std::wstring& string);
+    void ClearLineImpl ();
+    void SetForegroundColorImpl (ConsoleColor newColor);
+    void SetBackgroundColorImpl (ConsoleColor newColor);
+    void ResetForegroundColorImpl ();
+    void ResetBackgroundColorImpl ();
+
     WORD ClearForegroundColor (WORD attributes);
     WORD ClearBackgroundColor (WORD attributes);
-
 
     void ResolveEncoding ();
     void InitType ();
@@ -81,4 +101,4 @@ private:
 
 }   // namespace ETWP
 
-#endif  // #ifndef ETWP_CONSOLE_OSTREAM_HPP
+#endif  // #ifndef ETWP_OSTREAM_HPP

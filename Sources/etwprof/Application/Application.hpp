@@ -8,6 +8,7 @@
 #include "Arguments.hpp"
 
 #include "OS/Process/WaitableProcessGroup.hpp"
+#include "OS/Stream/OStream.hpp"
 
 #include "Profiler/IETWBasedProfiler.hpp"
 
@@ -32,6 +33,8 @@ private:
     ApplicationArguments m_args;
 
     std::unique_ptr<IETWBasedProfiler> m_pProfiler;
+    HANDLE                             m_hLogFile = INVALID_HANDLE_VALUE;
+    std::unique_ptr<OStream>           m_pLogFileStream;
 
     Application ();
     ~Application ();
@@ -40,6 +43,7 @@ private:
     static BOOL WINAPI CtrlHandler (DWORD fdwCtrlType);
 
     bool CheckWinVersion () const;
+    bool TeeOutputToLogFile ();
 
     void PrintUsage () const;
 	void PrintVersion () const;

@@ -236,6 +236,11 @@ bool ParseLongAssignmentArg (const std::wstring& arg, ApplicationRawArguments* p
         pArgumentsOut->userProvidersValue = GetArgValue (arg);
 
         return true;
+    } else if (argName == L"logfile") {
+        pArgumentsOut->logFile = true;
+        pArgumentsOut->logFileValue = GetArgValue (arg);
+
+        return true;
     }
 
     LogFailedParse (L"Unknown value argument!", arg);
@@ -845,6 +850,35 @@ bool SemaStackCache (const ApplicationRawArguments& parsedArgs, ApplicationArgum
     return true;
 }
 
+bool SemaLogFile (const ApplicationRawArguments& parsedArgs, ApplicationArguments* pArgumentsOut)
+{
+    if (!parsedArgs.logFile)
+        return true;
+
+    const std::wstring logFilePath = PathExpandEnvVars (parsedArgs.logFileValue);
+    if (!PathValid (logFilePath)) {
+        LogFailedSema (L"Log file path is invalid!");
+
+        return false;
+    }
+
+    if (!PathExists (PathGetDirectory (logFilePath))) {
+        LogFailedSema (L"Log file directory does not exist!");
+
+        return false;
+    }
+
+    if (PathExists (logFilePath) && !IsFile (logFilePath)) {
+        LogFailedSema (L"Log file exists, but it's not a file!");
+
+        return false;
+    }
+
+    pArgumentsOut->logFilePath = logFilePath;
+
+    return true;
+}
+
 bool UnpackRespFiles (const std::vector<std::wstring>& arguments, std::vector<std::wstring>* pArgumentsOut)
 {
     std::vector<std::wstring> result = arguments;
@@ -1022,6 +1056,9 @@ bool SemaArguments (const ApplicationRawArguments& parsedArgs, ApplicationArgume
 
     // Note: arguments might depend on other arguments being already sema'd. Keep this in mind when changing things
     //   around
+
+    if (!SemaLogFile(parsedArgs, pArgumentsOut))
+        return false;
 
     // If profile command is given, check needed/unnecessary params
     if (pArgumentsOut->profile) {
