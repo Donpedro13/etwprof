@@ -236,6 +236,11 @@ bool ParseLongAssignmentArg (const std::wstring& arg, ApplicationRawArguments* p
         pArgumentsOut->userProvidersValue = GetArgValue (arg);
 
         return true;
+    } else if (argName == L"stopevent") {
+        pArgumentsOut->stopEvent = true;
+        pArgumentsOut->stopEventValue = GetArgValue (arg);
+
+        return true;
     } else if (argName == L"logfile") {
         pArgumentsOut->logFile = true;
         pArgumentsOut->logFileValue = GetArgValue (arg);
@@ -850,6 +855,28 @@ bool SemaStackCache (const ApplicationRawArguments& parsedArgs, ApplicationArgum
     return true;
 }
 
+bool SemaStopEvent (const ApplicationRawArguments& parsedArgs, ApplicationArguments* pArgumentsOut)
+{
+    if (!parsedArgs.stopEvent)
+        return true;
+
+    if (parsedArgs.stopEventValue.empty ()) {
+        LogFailedSema (L"Stop event name is empty!");
+
+        return false;
+    }
+
+    if (parsedArgs.stopEventValue.length () >= MAX_PATH) {
+        LogFailedSema (L"Stop event name is too long!");
+
+        return false;
+    }
+
+    pArgumentsOut->stopEventName = parsedArgs.stopEventValue;
+
+    return true;
+}
+
 bool SemaLogFile (const ApplicationRawArguments& parsedArgs, ApplicationArguments* pArgumentsOut)
 {
     if (!parsedArgs.logFile)
@@ -1090,6 +1117,9 @@ bool SemaArguments (const ApplicationRawArguments& parsedArgs, ApplicationArgume
 
 		if (!SemaStackCache (parsedArgs, pArgumentsOut))
 			return false;
+
+        if (!SemaStopEvent (parsedArgs, pArgumentsOut))
+            return false;
     } else {    // Not profiling
         if (parsedArgs.target) {
             LogFailedSema (L"Target parameter is only valid for profiling!");
@@ -1162,6 +1192,12 @@ bool SemaArguments (const ApplicationRawArguments& parsedArgs, ApplicationArgume
 
 			return false;
 		}
+
+        if (parsedArgs.stopEvent) {
+            LogFailedSema (L"Stop event parameter is only valid for profiling!");
+
+            return false;
+        }
     }
 
     return true;

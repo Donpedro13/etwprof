@@ -7,9 +7,9 @@ Please see "Usage" on the [Readme page](../README.md) first.
 etwprof
 
   Usage:
-    etwprof profile --target=<PID_or_name> (--output=<file_path> | --outdir=<dir_path>) [--mdump [--mflags]] [--compress=<mode>] [--enable=<args>] [--cswitch] [--rate=<profile_rate>] [--nologo] [--verbose] [--debug] [--scache] [--children [--waitchildren]]
-    etwprof profile (--output=<file_path> | --outdir=<dir_path>) [--compress=<mode>] [--enable=<args>] [--cswitch] [--rate=<profile_rate>] [--nologo] [--verbose] [--debug] [--scache] [--children [--waitchildren]] -- <process_path> [<process_args>...]
-    etwprof profile --emulate=<ETL_path> --target=<PID> (--output=<file_path> | --outdir=<dir_path>) [--compress=<mode>] [--enable=<args>] [--cswitch] [--nologo] [--verbose] [--debug] [--children]
+    etwprof profile --target=<PID_or_name> (--output=<file_path> | --outdir=<dir_path>) [--mdump [--mflags]] [--compress=<mode>] [--enable=<args>] [--cswitch] [--rate=<profile_rate>] [--nologo] [--verbose] [--debug] [--scache] [--children [--waitchildren]] [--stopevent=<n>] [--logfile=<path>]
+    etwprof profile (--output=<file_path> | --outdir=<dir_path>) [--compress=<mode>] [--enable=<args>] [--cswitch] [--rate=<profile_rate>] [--nologo] [--verbose] [--debug] [--scache] [--children [--waitchildren]] [--stopevent=<n>] [--logfile=<path>] -- <process_path> [<process_args>...]
+    etwprof profile --emulate=<ETL_path> --target=<PID> (--output=<file_path> | --outdir=<dir_path>) [--compress=<mode>] [--enable=<args>] [--cswitch] [--nologo] [--verbose] [--debug] [--children] [--stopevent=<n>] [--logfile=<path>]
     etwprof --help
     etwprof --version
 
@@ -31,6 +31,7 @@ etwprof
     --enable=<args>  Format: (<GUID>|<RegisteredName>|*<Name>)[:KeywordBitmask[:MaxLevel['stack']]][+...]
     --scache         Enable ETW stack caching
     --cswitch        Collect context switch events as well
+    --stopevent=<n>  Name of an existing event object; profiling stops (like CTRL+C) when it is signaled
     --logfile=<l>    Also write all output to the given file (UTF-8)
     --emulate=<f>    Debugging feature. Do not start a real time ETW session, use an already existing ETL file as input
 ```
@@ -59,6 +60,8 @@ Using the built-in compression (`etw`, the default) is convenient, as there is n
 Collects events from the specified user providers (filtered to the target processes). The syntax is very similar to xperf's [`-on`](https://docs.microsoft.com/en-us/windows-hardware/test/wpt/start) switch. You can specify one or more providers by name, GUID, or prefixing the provider name with an astersik. The latter will infer the GUID using the [standard algorithm](https://blogs.msdn.microsoft.com/dcook/2015/09/08/etw-provider-names-and-guids/). You can filter events by keyword and level, and also request stack traces to be collected. It's best to have a look at some examples below.
 * `--scache`  
 Turns on ETW's stack caching feature. Using this option might reduce the result `.etl` file's size given enough duplicated call stacks. Use this if the profiled program has lots of hot spots and/or traced events with call stacks (e.g. user providers) are emitted from a limited variety of locations. Consumes up to 40 MBs of non-paged pool while profiling.
+* `--stopevent`  
+Profiling stops when the named event object is signaled, just as if CTRL+C was pressed. The event must already exist.
 * `--logfile`  
 All output is also written to the specified file, in addition to the console. Errors encountered while parsing the command line are only written to the console.
 * `--emulate`  
