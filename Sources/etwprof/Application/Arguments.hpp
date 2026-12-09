@@ -30,6 +30,7 @@ struct ApplicationRawArguments {
     bool stackCache = false;
     bool startCommandLine = false;
     bool noAction = false;
+    bool stopEvent = false;
     bool logFile = false;
 
     std::wstring outputValue;
@@ -40,6 +41,7 @@ struct ApplicationRawArguments {
     std::wstring minidumpFlagsValue;
     std::wstring userProvidersValue;
     std::wstring startCommandLineValue;
+    std::wstring stopEventValue;
     std::wstring logFileValue;
 };
 
@@ -99,6 +101,7 @@ struct ApplicationArguments {
     std::vector<UserProviderInfo> userProviderInfos;
     TargetMode                    targetMode = TargetMode::None;
     std::wstring                  processToStartCommandLine;
+    std::wstring                  stopEventName;
     std::wstring                  logFilePath;
 };
 

@@ -236,9 +236,9 @@ void Application::PrintUsage () const
         LR"(etwprof
 
   Usage:
-    etwprof profile --target=<PID_or_name> (--output=<file_path> | --outdir=<dir_path>) [--mdump [--mflags]] [--compress=<mode>] [--enable=<args>] [--cswitch] [--rate=<profile_rate>] [--nologo] [--verbose] [--debug] [--scache] [--children [--waitchildren]] [--logfile=<path>]
-    etwprof profile (--output=<file_path> | --outdir=<dir_path>) [--compress=<mode>] [--enable=<args>] [--cswitch] [--rate=<profile_rate>] [--nologo] [--verbose] [--debug] [--scache] [--children [--waitchildren]] [--logfile=<path>] -- <process_path> [<process_args>...]
-    etwprof profile --emulate=<ETL_path> --target=<PID> (--output=<file_path> | --outdir=<dir_path>) [--compress=<mode>] [--enable=<args>] [--cswitch] [--nologo] [--verbose] [--debug] [--children] [--logfile=<path>]
+    etwprof profile --target=<PID_or_name> (--output=<file_path> | --outdir=<dir_path>) [--mdump [--mflags]] [--compress=<mode>] [--enable=<args>] [--cswitch] [--rate=<profile_rate>] [--nologo] [--verbose] [--debug] [--scache] [--children [--waitchildren]] [--stopevent=<n>] [--logfile=<path>]
+    etwprof profile (--output=<file_path> | --outdir=<dir_path>) [--compress=<mode>] [--enable=<args>] [--cswitch] [--rate=<profile_rate>] [--nologo] [--verbose] [--debug] [--scache] [--children [--waitchildren]] [--stopevent=<n>] [--logfile=<path>] -- <process_path> [<process_args>...]
+    etwprof profile --emulate=<ETL_path> --target=<PID> (--output=<file_path> | --outdir=<dir_path>) [--compress=<mode>] [--enable=<args>] [--cswitch] [--nologo] [--verbose] [--debug] [--children] [--stopevent=<n>] [--logfile=<path>]
     etwprof --help
     etwprof --version
 
@@ -260,6 +260,7 @@ void Application::PrintUsage () const
     --enable=<args>  Format: (<GUID>|<RegisteredName>|*<Name>)[:KeywordBitmask[:MaxLevel['stack']]][+...]
     --scache         Enable ETW stack caching
     --cswitch        Collect context switch events as well
+    --stopevent=<n>  Name of an existing event object; profiling stops (like CTRL+C) when it is signaled
     --logfile=<l>    Also write all output to the given file
     --emulate=<f>    Debugging feature. Do not start a real time ETW session, use an already existing ETL file as input
 )";
@@ -522,6 +523,23 @@ bool Application::DoProfile ()
             Log (LogSeverity::Warning, L"Unable to remove Console Control Handler!");
     });
 
+    // An optional named event, which (when signaled) stops profiling, just like CTRL+C would
+    HANDLE hStopEvent = nullptr;
+    if (!m_args.stopEventName.empty ()) {
+        hStopEvent = OpenEventW (SYNCHRONIZE, FALSE, m_args.stopEventName.c_str ());
+        if (hStopEvent == nullptr) {
+            Log (LogSeverity::Error, L"Unable to open stop event \"" + m_args.stopEventName + L"\" (error " +
+                 std::to_wstring (GetLastError ()) + L")!");
+
+            return false;
+        }
+    }
+
+    OnExit stopEventCloser ([&hStopEvent] () {
+        if (hStopEvent != nullptr)
+            CloseHandle (hStopEvent);
+    });
+
     std::wstring startErrorMsg;
     if (!m_pProfiler->Start (&startErrorMsg)) {
         Log (LogSeverity::Error, L"Starting profiler failed: " + startErrorMsg);
@@ -578,7 +596,17 @@ bool Application::DoProfile ()
         feedback.SetDetailString (getDetailString ());
 
         constexpr DWORD kProgressFrequencyMs = 500;
+        if (hStopEvent != nullptr) {
+            if (WaitForSingleObject (hStopEvent, kProgressFrequencyMs) == WAIT_OBJECT_0) {
+                Log (LogSeverity::Debug, L"Stop event signaled. Stopping profiler.");
+                m_pProfiler->Stop ();
+
+                CloseHandle (hStopEvent);
+                hStopEvent = nullptr;
+            }
+        } else {
         Sleep (kProgressFrequencyMs);
+    }
     }
 
     consoleCtrlHandlerRemover.Trigger ();
