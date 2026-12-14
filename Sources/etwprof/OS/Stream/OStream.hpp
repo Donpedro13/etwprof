@@ -11,7 +11,7 @@
 
 namespace ETWP {
 
-// Unbuffered output stream with a HANDLE target
+// Unbuffered output stream with a HANDLE target (or an in-memory string)
 // If this class turns out to be a bottleneck, there is plenty of room
 //   for optimizations, and/or we could introduce buffering.
 class OStream final {
@@ -27,11 +27,14 @@ public:
         Console,
         File,
         Pipe,
+        Memory,
         Other
     };
 
 	// The HANDLE is not owned by this class
     explicit OStream (HANDLE handle);
+    // All output is appended to buffer (formatting, e.g. colors, is discarded). The buffer is not owned by this class.
+    explicit OStream (std::wstring& buffer);
 
     // Disabled operations
     OStream () = delete;
@@ -71,6 +74,8 @@ private:
     WORD     m_origFgColor;
 
     OStream* m_pTee;
+
+    std::wstring* m_pBuffer = nullptr;  // For Type::Memory
 
     // For Tee support
     template <typename... Params, typename... Args>
