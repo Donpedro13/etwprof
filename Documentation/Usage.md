@@ -63,7 +63,7 @@ Turns on ETW's stack caching feature. Using this option might reduce the result 
 * `--stopevent`  
 Profiling stops when the named event object is signaled, just as if CTRL+C was pressed. The event must already exist.
 * `--logfile`  
-All output is also written to the specified file, in addition to the console. Errors encountered while parsing the command line are only written to the console.
+All output is also written to the specified file, in addition to stdout/stderr. Some errors regarding command line argument errors are not written to this file.
 * `--emulate`  
 Debugging feature. You can feed an already existing `.etl` file to etwprof with this, it will be filtered the same way as a real-time ETW session. Useful for reproducing bugs. Works with [xperf](https://docs.microsoft.com/en-us/previous-versions/windows/it-pro/windows-8.1-and-8/hh162920(v=win.10)) traces only.
 

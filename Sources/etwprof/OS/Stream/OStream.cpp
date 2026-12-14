@@ -102,6 +102,15 @@ OStream::OStream (HANDLE handle):
     m_origFgColor = consoleBufferInfo.wAttributes & kForegroundBits;
 }
 
+OStream::OStream (std::wstring& buffer):
+    m_encoding (Encoding::UTF_16),
+    m_type (Type::Memory),
+    m_handle (nullptr),
+    m_pTee (nullptr),
+    m_pBuffer (&buffer)
+{
+}
+
 OStream::Type OStream::GetType () const
 {
     return m_type;
@@ -124,6 +133,12 @@ void OStream::Write (const std::wstring& string)
 
 void OStream::WriteImpl (const std::wstring& string)
 {
+    if (m_type == Type::Memory) {
+        *m_pBuffer += string;
+
+        return;
+    }
+
     if (m_encoding == Encoding::UTF_16) {
         if (GetType () == Type::Console) {
             WriteUTF16ThroughConsole (string.c_str ());

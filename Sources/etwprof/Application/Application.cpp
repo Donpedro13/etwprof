@@ -178,10 +178,6 @@ int Application::Run ()
     if (m_args.noAction)    // "Hidden" option for testing command line arguments
         return 0;
 
-    // Quirk: argument parsing errors are reported before this point, so they never reach the log file
-    if (!m_args.logFilePath.empty () && !TeeOutputToLogFile ())
-        return int (GlobalErrorCodes::InitializationError);
-
     if (m_args.verbose)
         SetMinLogSeverity (LogSeverity::Info);
 
@@ -802,15 +798,33 @@ bool Application::HandleArguments (const Application::ArgumentVector& arguments,
     OnExit logSeverityRestorer ([&prevLogSeverity] () { SetMinLogSeverity (prevLogSeverity); });
 #endif  // #ifdef ETWP_DEBUG
 
+    // Quirk: the log file is not known until its argument is processed, so collect all output until then, and copy it to
+    //   the log file afterwards, if needed. Note: parsing errors never make it to the log file, as the log file argument is
+    //   validated during semantic analysis, which is not performed if parsing fails.
+    std::wstring argHandlingOutput;
+    OStream argHandlingOutputStream (argHandlingOutput);
+    COut ().Tee (&argHandlingOutputStream);
+    CErr ().Tee (&argHandlingOutputStream);
+
+    OnExit teeRemover ([] () { COut ().Tee (nullptr); CErr ().Tee (nullptr); });
+
     ApplicationRawArguments rawArgs;
-    if (!ParseArguments (arguments, commandLine, &rawArgs) || !SemaArguments (rawArgs, &m_args)) {
+    const bool argsValid = ParseArguments (arguments, commandLine, &rawArgs) && SemaArguments (rawArgs, &m_args);
+    if (!argsValid) {
         Log (LogSeverity::Error, L"Invalid arguments!");
         PrintUsage ();
-
-        return false;
     }
 
-    return true;
+    teeRemover.Trigger ();
+
+    if (!m_args.noAction && !m_args.logFilePath.empty ()) {
+        if (!TeeOutputToLogFile ())
+        return false;
+
+        m_pLogFileStream->Write (argHandlingOutput);
+    }
+
+    return argsValid;
 }
 
 }   // namespace ETWP
