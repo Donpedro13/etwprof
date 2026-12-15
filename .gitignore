@@ -17,17 +17,15 @@ out/
 *.vspx
 
 # VS code
+build/
 launch.json
 settings.json
 
-# VS solution/projects folder
+# VS solution/projects folder; all generated files (CMake output, intermediate files) go here
 IDE/
 
 # Build output
 Binaries/
-
-# CMake
-CMakeFiles/
 
 # Python
 *.pyc

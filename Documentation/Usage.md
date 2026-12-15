@@ -88,3 +88,31 @@ Collects events from TraceLogging provider named `MyTraceloggerProvider`, but on
 Collects events from `Microsoft-Windows-Win32k`, but ignores those **not** matching the specified keyword, and retains events with level 4 and below only. Also collects stack traces.
 * `etwprof profile -t=notepad.exe --outdir=%TMP% --enable=Microsoft-Windows-Win32k:~0x10000000:'stack'+Microsoft-Windows-RPC+37f342ed-e45c-4b26-b3fe-450af9817fcd:0xff`
 Enables various providers with various options.
+
+etwprof GUI links
+----------
+
+etwprof GUI handles `etwprof:` links, which make one-click profiling possible (e.g. from a bug report, a wiki page or a support ticket). Clicking a link opens a new etwprof GUI window, which asks for confirmation (and lets the user choose the output folder) before profiling is started. Links can only *attach* to processes that are already running, by name. Launching processes, specifying PIDs, or passing arbitrary etwprof arguments is not possible.
+
+```
+etwprof://profile/<process name>[?<parameter>=<value>[&<parameter>=<value>...]]
+```
+
+* `<process name>`: name of the executable, e.g. `notepad.exe`. All running processes with this name are profiled.
+* Parameters (all optional, each at most once, except `provider`):
+  * `compress=etw|off`: ETW compression on or off (7-Zip compression is not available)
+  * `cswitch=true|false`: collect context switch events
+  * `children=true|false`: profile child processes
+  * `waitchildren=true|false`: wait for child processes to exit (requires `children=true`)
+  * `mdump=true|false`: create a minidump of the target processes at the start of profiling
+  * `provider=<provider>[:<keywords>][:<level>][:stack]`: collect events from a user-mode provider (like `--enable`). Can be specified up to 16 times, once for each provider.
+
+Every other option has its default value, regardless of the settings of etwprof GUI, and the settings are not modified by a link. Examples:
+
+`etwprof://profile/notepad.exe?cswitch=true&children=true&mdump=true`
+
+`etwprof://profile/notepad.exe?provider=Microsoft-Windows-RPC:0xff:4:stack&provider=*MyTraceLoggingProvider&provider=Microsoft-Windows-Win32k::5`
+
+Links are validated strictly: anything that is not described above (unknown, duplicate or empty parameters, duplicate providers, numbers in any other form, percent-encoding other than `%20`, quotes, paths, etc.) makes the whole link invalid, and nothing is profiled.
+
+Registration: unpackaged builds handle them after enabling **Advanced** → **Application** → "Open etwprof links with this app" (registered for the current user only; if the application is moved, the option has to be enabled again)

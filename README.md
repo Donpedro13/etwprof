@@ -13,6 +13,8 @@ This profiler has the following design goals:
 
 Unlike Microsoft provided ETW-based performance profilers (such as [xperf](https://docs.microsoft.com/en-us/previous-versions/windows/it-pro/windows-8.1-and-8/hh162920(v=win.10)), [Windows Performance Recorder](https://docs.microsoft.com/en-us/windows-hardware/test/wpt/windows-performance-recorder), etc.), etwprof performs filtering, so sampled profile data relevant only to the target processes are saved. This results in much smaller `.etl` output files compared to other ETW-based tools.
 
+There is also a GUI frontend available for convenience.
+
 Usage
 ----------
 
