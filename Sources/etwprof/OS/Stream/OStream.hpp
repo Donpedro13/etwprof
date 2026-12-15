@@ -11,7 +11,7 @@
 
 namespace ETWP {
 
-// Unbuffered output stream with a HANDLE target (or an in-memory string)
+// Unbuffered output stream with a HANDLE target or an in-memory string
 // If this class turns out to be a bottleneck, there is plenty of room
 //   for optimizations, and/or we could introduce buffering.
 class OStream final {

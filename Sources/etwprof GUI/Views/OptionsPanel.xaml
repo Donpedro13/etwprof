@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="EtwprofGui.Views.OptionsPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:EtwprofGui">
+
+    <Grid Padding="0,16,0,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Padding="20,0,20,0">
+                <Grid>
+                    <TextBlock Text="Options" Style="{StaticResource BodyStrongTextBlockStyle}" VerticalAlignment="Center" />
+                    <HyperlinkButton Content="Reset" HorizontalAlignment="Right" Command="{x:Bind VM.ResetBasicCommand}" />
+                </Grid>
+
+                <TextBlock Text="OUTPUT" Style="{StaticResource GroupHeaderTextStyle}" />
+                <RadioButtons MaxColumns="2" SelectedIndex="{x:Bind VM.OutputModeIndex, Mode=TwoWay}">
+                    <x:String>To folder</x:String>
+                    <x:String>File</x:String>
+                </RadioButtons>
+                <Grid ColumnSpacing="8" Margin="0,4,0,0" Visibility="{x:Bind local:Bind.VisibleIf(VM.IsOutputFolder), Mode=OneWay}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox AutomationProperties.Name="Output folder" Text="{x:Bind VM.Options.OutputDirectory, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Grid.Column="1" Click="BrowseFolder_Click" AutomationProperties.Name="Browse for output folder">
+                        <FontIcon Glyph="&#xE838;" FontSize="16" />
+                    </Button>
+                </Grid>
+                <Grid ColumnSpacing="8" Margin="0,4,0,0" Visibility="{x:Bind local:Bind.VisibleIf(VM.IsOutputFile), Mode=OneWay}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox AutomationProperties.Name="Output file" PlaceholderText="C:\trace.etl"
+                             Text="{x:Bind VM.Options.OutputFile, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                    <Button Grid.Column="1" Click="BrowseFile_Click" AutomationProperties.Name="Browse for output file">
+                        <FontIcon Glyph="&#xE838;" FontSize="16" />
+                    </Button>
+                </Grid>
+                <CheckBox Margin="0,4,0,0" AutomationProperties.Name="Compress trace" IsChecked="{x:Bind VM.Options.Compress, Mode=TwoWay}">
+                    <TextBlock>
+                        <Run Text="Compress trace" />
+                    </TextBlock>
+                </CheckBox>
+
+                <TextBlock Text="COLLECT" Style="{StaticResource GroupHeaderTextStyle}" />
+                <CheckBox Content="Context switches" IsChecked="{x:Bind VM.Options.ContextSwitches, Mode=TwoWay}" />
+                <CheckBox AutomationProperties.Name="Minidump at start" IsChecked="{x:Bind VM.Options.Minidump, Mode=TwoWay}" IsEnabled="{x:Bind VM.IsAttachMode, Mode=OneWay}">
+                    <TextBlock>
+                        <Run Text="Minidump at start" />
+                        <Run Text="{x:Bind local:Bind.AttachOnlyHint(VM.IsAttachMode), Mode=OneWay}" Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    </TextBlock>
+                </CheckBox>
+                <Grid Margin="28,0,0,4" ColumnSpacing="8"
+                      Visibility="{x:Bind local:Bind.VisibleIfAnd(VM.Options.Minidump, VM.IsAttachMode), Mode=OneWay}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="120" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Dump flags" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBox Grid.Column="1" AutomationProperties.Name="Dump flags" FontFamily="{StaticResource MonoFontFamily}"
+                             Text="{x:Bind VM.Options.MinidumpFlags, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+
+                <TextBlock Text="CHILD PROCESSES" Style="{StaticResource GroupHeaderTextStyle}" />
+                <CheckBox Content="Profile child processes" IsChecked="{x:Bind VM.Options.Children, Mode=TwoWay}" />
+                <CheckBox Content="Wait for child processes" Margin="28,0,0,0"
+                          IsChecked="{x:Bind VM.Options.WaitChildren, Mode=TwoWay}"
+                          IsEnabled="{x:Bind VM.Options.Children, Mode=OneWay}" />
+            </StackPanel>
+        </ScrollViewer>
+
+    </Grid>
+</UserControl>

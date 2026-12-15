@@ -10,6 +10,12 @@ IF(NOT WIN32)
 	MESSAGE(FATAL_ERROR "etwprof can only be built on Windows!")
 ENDIF()
 
+# All generated files (solution, projects, etc.; except for the build output in Binaries) go to the IDE folder, out of the
+# source tree. The (static) project file of etwprof GUI relies on this, see Sources/etwprof GUI/Directory.Build.props.
+IF(NOT CMAKE_BINARY_DIR PATH_EQUAL "${CMAKE_SOURCE_DIR}/IDE")
+    MESSAGE(FATAL_ERROR "The build directory must be \"${CMAKE_SOURCE_DIR}/IDE\"! Use GenerateVSSolution.bat.")
+ENDIF()
+
 # Check for VS 2026 generator
 IF(NOT "${CMAKE_GENERATOR}" MATCHES "Visual Studio 18 2026")
     MESSAGE(FATAL_ERROR "Only Visual Studio 2026 projects are supported!")
@@ -21,6 +27,11 @@ IF(NOT "${CMAKE_GENERATOR_PLATFORM}" MATCHES "x64|ARM64")
 ENDIF()
 
 PROJECT(etwprof)
+
+# Project version (shared by all components)
+SET(major_version 0)
+SET(minor_version 4)
+SET(patch_version 0)
 
 # Global CMake configurations
 SET_PROPERTY(GLOBAL PROPERTY USE_FOLDERS ON)

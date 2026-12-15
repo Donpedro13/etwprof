@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="EtwprofGui.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:EtwprofGui"
+    xmlns:views="using:EtwprofGui.Views"
+    Title="etwprof">
+
+    <Window.SystemBackdrop>
+        <MicaBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid x:Name="Root">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.Resources>
+            <Storyboard x:Name="RecordingBlink" RepeatBehavior="Forever">
+                <DoubleAnimationUsingKeyFrames Storyboard.TargetName="RecordingDot" Storyboard.TargetProperty="Opacity">
+                    <DiscreteDoubleKeyFrame KeyTime="0:0:0" Value="1" />
+                    <LinearDoubleKeyFrame KeyTime="0:0:0.6" Value="0.25" />
+                    <LinearDoubleKeyFrame KeyTime="0:0:1.2" Value="1" />
+                </DoubleAnimationUsingKeyFrames>
+            </Storyboard>
+        </Grid.Resources>
+
+        <!-- The icon follows the theme; see UpdateTitleBarIcon -->
+        <TitleBar x:Name="AppTitleBar" Title="etwprof" Subtitle="{x:Bind AdminSubtitle}">
+            <SelectorBar x:Name="Tabs" SelectionChanged="Tabs_SelectionChanged" Margin="12,0,0,0">
+                <SelectorBarItem x:Name="AttachTab" Text="Attach" IsEnabled="{x:Bind VM.CanSelectAttach, Mode=OneWay}">
+                    <SelectorBarItem.Icon><FontIcon Glyph="&#xE71B;" /></SelectorBarItem.Icon>
+                </SelectorBarItem>
+                <SelectorBarItem x:Name="LaunchTab" Text="Launch" IsEnabled="{x:Bind VM.CanSelectLaunch, Mode=OneWay}">
+                    <SelectorBarItem.Icon><FontIcon Glyph="&#xE768;" /></SelectorBarItem.Icon>
+                </SelectorBarItem>
+                <SelectorBarItem x:Name="AdvancedTab" Text="Advanced">
+                    <SelectorBarItem.Icon><FontIcon Glyph="&#xE713;" /></SelectorBarItem.Icon>
+                </SelectorBarItem>
+                <SelectorBarItem x:Name="AboutTab" Text="About">
+                    <SelectorBarItem.Icon><FontIcon Glyph="&#xE946;" /></SelectorBarItem.Icon>
+                </SelectorBarItem>
+            </SelectorBar>
+        </TitleBar>
+
+        <!-- Attach / Launch: main area + options side panel -->
+        <Grid Grid.Row="1" Visibility="{x:Bind local:Bind.VisibleIf(VM.IsMainTab), Mode=OneWay}"
+              BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="OptionsColumn" Width="340" />
+            </Grid.ColumnDefinitions>
+
+            <Grid Padding="24,16,24,16" RowSpacing="12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Spacing="8">
+                    <InfoBar Severity="Success" IsOpen="{x:Bind VM.IsSuccess, Mode=OneWay}"
+                             Title="{x:Bind VM.ResultTitle, Mode=OneWay}" CloseButtonClick="ResultInfoBar_CloseButtonClick">
+                        <InfoBar.Content>
+                            <StackPanel Spacing="8" Margin="0,0,0,12">
+                                <TextBlock Text="{x:Bind VM.ResultMessage, Mode=OneWay}" FontFamily="{StaticResource MonoFontFamily}"
+                                           FontSize="12" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="Open" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind VM.OpenTraceCommand}" />
+                                    <Button Content="Install WPA" Command="{x:Bind VM.InstallWpaCommand}"
+                                            Visibility="{x:Bind VM.ShowInstallWpa, Mode=OneWay}" />
+                                    <Button Content="Show in folder" Command="{x:Bind VM.ShowInFolderCommand}" />
+                                    <Button Command="{x:Bind VM.CopyTracePathCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <FontIcon Glyph="&#xE8C8;" FontSize="16" />
+                                            <TextBlock Text="Copy path" />
+                                        </StackPanel>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </InfoBar.Content>
+                    </InfoBar>
+
+                    <InfoBar Severity="Error" IsOpen="{x:Bind VM.IsFailure, Mode=OneWay}"
+                             Title="{x:Bind VM.ResultTitle, Mode=OneWay}" Message="{x:Bind VM.ResultMessage, Mode=OneWay}"
+                             CloseButtonClick="ResultInfoBar_CloseButtonClick">
+                        <InfoBar.Content>
+                            <StackPanel Spacing="8" Margin="0,0,0,12"
+                                        Visibility="{x:Bind local:Bind.VisibleIf(VM.HasFailureDetails), Mode=OneWay}">
+                                <ScrollViewer x:Name="LogScroller" MaxHeight="240" HorizontalScrollBarVisibility="Auto"
+                                              Visibility="{x:Bind local:Bind.VisibleIfNotEmpty(VM.ResultLog), Mode=OneWay}">
+                                    <TextBlock Text="{x:Bind VM.ResultLog, Mode=OneWay}" FontFamily="{StaticResource MonoFontFamily}"
+                                               FontSize="12" IsTextSelectionEnabled="True" />
+                                </ScrollViewer>
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button Content="Re-run with extended logging" Command="{x:Bind VM.RerunWithDebugCommand}"
+                                            Visibility="{x:Bind local:Bind.VisibleIf(VM.CanRerunWithDebug), Mode=OneWay}" />
+                                    <Button Content="Open log" Command="{x:Bind VM.OpenLogCommand}"
+                                            Visibility="{x:Bind local:Bind.VisibleIf(VM.HasLog), Mode=OneWay}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </InfoBar.Content>
+                    </InfoBar>
+                </StackPanel>
+
+                <views:AttachView Grid.Row="1" IsEnabled="{x:Bind VM.IsIdle, Mode=OneWay}"
+                                  Visibility="{x:Bind local:Bind.VisibleIf(VM.IsAttachMode), Mode=OneWay}" />
+                <views:LaunchView Grid.Row="1" IsEnabled="{x:Bind VM.IsIdle, Mode=OneWay}"
+                                  Visibility="{x:Bind local:Bind.VisibleIf(VM.IsLaunchMode), Mode=OneWay}" />
+            </Grid>
+
+            <views:OptionsPanel x:Name="OptionsPane" Grid.Column="1" IsEnabled="{x:Bind VM.IsIdle, Mode=OneWay}"
+                                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1,0,0,0" />
+        </Grid>
+
+        <views:AdvancedView x:Name="AdvancedPage" Grid.Row="1" Visibility="{x:Bind local:Bind.VisibleIf(VM.IsAdvancedTab), Mode=OneWay}"
+                            Background="{ThemeResource LayerFillColorDefaultBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" />
+        <views:AboutView x:Name="AboutPage" Grid.Row="1" Visibility="{x:Bind local:Bind.VisibleIf(VM.IsAboutTab), Mode=OneWay}"
+                         Background="{ThemeResource LayerFillColorDefaultBrush}"
+                         BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0" />
+
+        <!-- Bottom bar -->
+        <Grid x:Name="BottomBar" Grid.Row="2" Padding="24,12" ColumnSpacing="16" MinHeight="64"
+              Visibility="{x:Bind local:Bind.VisibleIf(VM.ShowBottomBar), Mode=OneWay}"
+              Background="{ThemeResource LayerOnMicaBaseAltFillColorDefaultBrush}"
+              BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Idle -->
+            <Button Grid.Column="3" Style="{StaticResource AccentButtonStyle}" MinWidth="120" Padding="16,8"
+                    Visibility="{x:Bind local:Bind.VisibleIf(VM.ShowIdleBar), Mode=OneWay}"
+                    IsEnabled="{x:Bind VM.CanStart, Mode=OneWay}" Command="{x:Bind VM.StartCommand}" AutomationProperties.Name="Start">
+                <Button.KeyboardAccelerators>
+                    <KeyboardAccelerator Modifiers="Control" Key="Enter" />
+                </Button.KeyboardAccelerators>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="{x:Bind StartGlyph}" FontSize="16" />
+                    <TextBlock Text="Start" />
+                </StackPanel>
+            </Button>
+
+            <!-- Running -->
+            <Grid Width="16" VerticalAlignment="Center" Visibility="{x:Bind local:Bind.VisibleIf(VM.IsRunning), Mode=OneWay}">
+                <Ellipse x:Name="RecordingDot" Width="12" Height="12" Fill="#E81123"
+                         Visibility="{x:Bind local:Bind.CollapsedIf(VM.IsStopping), Mode=OneWay}" />
+                <ProgressRing Width="16" Height="16" IsActive="{x:Bind VM.IsStopping, Mode=OneWay}" />
+            </Grid>
+            <TextBlock Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}"
+                       Text="{x:Bind VM.RunningTitle, Mode=OneWay}" TextTrimming="CharacterEllipsis"
+                       Visibility="{x:Bind local:Bind.VisibleIf(VM.IsRunning), Mode=OneWay}" />
+            <StackPanel Grid.Column="2" VerticalAlignment="Center" Visibility="{x:Bind local:Bind.VisibleIf(VM.IsRunning), Mode=OneWay}">
+                <TextBlock Text="{x:Bind VM.ElapsedText, Mode=OneWay}" FontFamily="{StaticResource MonoFontFamily}" FontSize="16"
+                           HorizontalAlignment="Right" />
+                <TextBlock Text="Elapsed" Style="{StaticResource HintTextStyle}" HorizontalAlignment="Right" />
+            </StackPanel>
+            <Button Grid.Column="3" MinWidth="120" Padding="16,8" Foreground="White"
+                    Visibility="{x:Bind local:Bind.VisibleIf(VM.IsRunning), Mode=OneWay}"
+                    IsEnabled="{x:Bind VM.CanStop, Mode=OneWay}" Command="{x:Bind VM.StopCommand}" AutomationProperties.Name="Stop">
+                <Button.Resources>
+                    <SolidColorBrush x:Key="ButtonBackground" Color="#C42B1C" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#B62D1F" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#A72B1E" />
+                    <SolidColorBrush x:Key="ButtonForeground" Color="White" />
+                    <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="White" />
+                    <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#E0FFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="Transparent" />
+                </Button.Resources>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <FontIcon Glyph="&#xE71A;" FontSize="16" />
+                    <TextBlock Text="Stop" />
+                </StackPanel>
+            </Button>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "etwprof GUI (Unpackaged)": {
+      "commandName": "Project"
+    },
+    "etwprof GUI (Package)": {
+      "commandName": "MsixPackage"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Flame graph: stacked call stacks, the classic sampling profiler visualization -->
+  <rect x="4" y="4" width="248" height="248" rx="54" fill="#22222E" stroke="#5A5A70" stroke-width="8"/>
+  <rect x="40" y="178" width="176" height="34" rx="7" fill="#E5482F"/>
+  <rect x="40" y="138" width="106" height="34" rx="7" fill="#F0702F"/>
+  <rect x="152" y="138" width="64" height="34" rx="7" fill="#F59A3B"/>
+  <rect x="40" y="98" width="62" height="34" rx="7" fill="#F8B848"/>
+  <rect x="108" y="98" width="38" height="34" rx="7" fill="#FAD15A"/>
+  <rect x="152" y="98" width="40" height="34" rx="7" fill="#F8B848"/>
+  <rect x="40" y="58" width="36" height="34" rx="7" fill="#FCE58A"/>
+  <rect x="152" y="58" width="22" height="34" rx="7" fill="#FCE58A"/>
+</svg>

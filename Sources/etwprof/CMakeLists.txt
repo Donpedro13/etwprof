@@ -143,10 +143,7 @@ TARGET_COMPILE_OPTIONS(etwprof PRIVATE "/guard:cf")
 # Also require Windows 10 or later, so etwprof will fail to even launch on previous versions
 SET_PROPERTY(TARGET etwprof APPEND PROPERTY LINK_FLAGS "/guard:cf /SUBSYSTEM:CONSOLE,10")	# There is no TARGET_LINK_OPTIONS...
 
-# Version
-SET(major_version 0)
-SET(minor_version 4)
-SET(patch_version 0)
+# Version (variables are set in the root CMakeLists.txt)
 TARGET_COMPILE_DEFINITIONS(etwprof PRIVATE -DETWP_MAJOR_VERSION=${major_version} -DETWP_MINOR_VERSION=${minor_version} -DETWP_PATCH_VERSION=${patch_version})
 
 # Build info macros
