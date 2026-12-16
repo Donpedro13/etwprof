@@ -79,7 +79,7 @@ public sealed partial class AboutView : UserControl
 
     private static string FileVersion(string fileName)
     {
-        var path = Path.Combine(AppContext.BaseDirectory, fileName);
+        var path = Path.Combine(EtwprofInfo.BinariesDirectory, fileName);
         if (!File.Exists(path))
             return "(missing)";
         var info = FileVersionInfo.GetVersionInfo(path);

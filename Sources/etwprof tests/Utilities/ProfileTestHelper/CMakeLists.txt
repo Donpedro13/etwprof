@@ -20,7 +20,7 @@ SET(util_sources
 
 # Manifest files are needed runtime in order to register the providers
 SET(manifest_target_location
-		${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_CFG_INTDIR}/MB.man)
+		${ETWP_OUTPUT_DIR}/MB.man)
 
 ADD_CUSTOM_COMMAND(OUTPUT ${manifest_target_location} COMMAND ${CMAKE_COMMAND} -E copy "${CMAKE_CURRENT_SOURCE_DIR}/ETW providers/Manifest based/MB.man" ${manifest_target_location})
 

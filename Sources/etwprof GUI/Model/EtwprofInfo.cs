@@ -6,7 +6,13 @@ namespace EtwprofGui.Model;
 // Information about the bundled etwprof.exe, as reported by "etwprof --version"
 public sealed class EtwprofInfo
 {
-    public static string ExePath { get; } = Path.Combine(AppContext.BaseDirectory, "etwprof.exe");
+    // The folder of etwprof.exe (and its 3rd party binaries): the MSIX package contains them next to the GUI, while the
+    // unpackaged GUI lives in the "etwprof GUI" subfolder of etwprof's folder
+    public static string BinariesDirectory { get; } = ProtocolRegistration.IsPackaged
+        ? AppContext.BaseDirectory
+        : Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(AppContext.BaseDirectory))!;
+
+    public static string ExePath { get; } = Path.Combine(BinariesDirectory, "etwprof.exe");
 
     // Raw output of --version (or an error message)
     public string Text { get; private init; } = "";

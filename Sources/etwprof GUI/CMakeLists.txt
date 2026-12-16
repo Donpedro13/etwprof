@@ -13,5 +13,5 @@ INCLUDE_EXTERNAL_MSPROJECT(etwprofGUI "${CMAKE_CURRENT_SOURCE_DIR}/etwprof GUI.c
                            GUID 6C7F3E0A-2B1D-4C8E-9F4A-5E2D7B8C1A90
                            PLATFORM ${CMAKE_GENERATOR_PLATFORM})
 
-# The GUI bundles etwprof.exe (and its 3rd party binaries)
+# GUI launches the CLI, so there is a dependency
 ADD_DEPENDENCIES(etwprofGUI etwprof)

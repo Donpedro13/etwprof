@@ -107,9 +107,9 @@ SET(etwprof_sources
 
 # 3rd party binaries that need to be copied to the configuration's binary directory
 SET(kerneltracecontrol_target_location
-		${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_CFG_INTDIR}/kerneltracecontrol.dll)
+		${ETWP_OUTPUT_DIR}/kerneltracecontrol.dll)
 SET(7zr_target_location
-		${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${CMAKE_CFG_INTDIR}/7zr.exe)
+		${ETWP_OUTPUT_DIR}/7zr.exe)
 
 if(CMAKE_GENERATOR_PLATFORM STREQUAL "x64")
     set(kerneltracecontrol_dll_name "kerneltracecontrol_x64.dll")

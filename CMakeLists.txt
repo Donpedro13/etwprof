@@ -10,12 +10,6 @@ IF(NOT WIN32)
 	MESSAGE(FATAL_ERROR "etwprof can only be built on Windows!")
 ENDIF()
 
-# All generated files (solution, projects, etc.; except for the build output in Binaries) go to the IDE folder, out of the
-# source tree. The (static) project file of etwprof GUI relies on this, see Sources/etwprof GUI/Directory.Build.props.
-IF(NOT CMAKE_BINARY_DIR PATH_EQUAL "${CMAKE_SOURCE_DIR}/IDE")
-    MESSAGE(FATAL_ERROR "The build directory must be \"${CMAKE_SOURCE_DIR}/IDE\"! Use GenerateVSSolution.bat.")
-ENDIF()
-
 # Check for VS 2026 generator
 IF(NOT "${CMAKE_GENERATOR}" MATCHES "Visual Studio 18 2026")
     MESSAGE(FATAL_ERROR "Only Visual Studio 2026 projects are supported!")
@@ -24,6 +18,13 @@ ENDIF()
 # Check for target bitness
 IF(NOT "${CMAKE_GENERATOR_PLATFORM}" MATCHES "x64|ARM64")
     MESSAGE(FATAL_ERROR "Currently, only x64 and ARM64 builds are supported!")
+ENDIF()
+
+# All generated files (solution, projects, etc.; except for the build output in Binaries) go to the IDE/<platform>
+# folder, out of the source tree, so solutions for different platforms can coexist. The (static) project file of
+# etwprof GUI relies on this, see Sources/etwprof GUI/Directory.Build.props.
+IF(NOT CMAKE_BINARY_DIR PATH_EQUAL "${CMAKE_SOURCE_DIR}/IDE/${CMAKE_GENERATOR_PLATFORM}")
+    MESSAGE(FATAL_ERROR "The build directory must be \"${CMAKE_SOURCE_DIR}/IDE/${CMAKE_GENERATOR_PLATFORM}\"! Use GenerateVSSolution.bat.")
 ENDIF()
 
 PROJECT(etwprof)
@@ -116,9 +117,15 @@ SET(CMAKE_EXE_LINKER_FLAGS_RELEASE_DYNAMICCRT "")
 SET(CMAKE_EXE_LINKER_FLAGS_ANALYZE_DEBUG "")
 SET(CMAKE_EXE_LINKER_FLAGS_ANALYZE_RELEASE "")
 
-# Set global directory for build output
-SET(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/Binaries")
-SET(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/Binaries")
-SET(CMAKE_ARCHIVE_OUTPUT_DIRECTORY "${PROJECT_SOURCE_DIR}/Binaries")
+# Set global directories for build output: Binaries/<configuration>_<platform> (the etwprof GUI project relies on this)
+SET(binaries_dir "${PROJECT_SOURCE_DIR}/Binaries")
+FOREACH(config ${CMAKE_CONFIGURATION_TYPES})
+    STRING(TOUPPER ${config} config_upper)
+    SET(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${config_upper} "${binaries_dir}/${config}_${CMAKE_GENERATOR_PLATFORM}")
+    SET(CMAKE_LIBRARY_OUTPUT_DIRECTORY_${config_upper} "${binaries_dir}/${config}_${CMAKE_GENERATOR_PLATFORM}")
+    SET(CMAKE_ARCHIVE_OUTPUT_DIRECTORY_${config_upper} "${binaries_dir}/${config}_${CMAKE_GENERATOR_PLATFORM}")
+ENDFOREACH()
+# The same, for custom commands (CMAKE_CFG_INTDIR is the configuration's name at build time)
+SET(ETWP_OUTPUT_DIR "${binaries_dir}/${CMAKE_CFG_INTDIR}_${CMAKE_GENERATOR_PLATFORM}")
 
 ADD_SUBDIRECTORY(Sources)
