@@ -32,8 +32,4 @@ python "Sources/etwprof GUI/AssetSources/GenerateAssets.py"
 
 ### Packaging (MSIX)
 
-By default, the GUI is built unpackaged. To build an MSIX package, run `BuildGUIPackage.bat [x64|ARM64] [store|sideload]` after generating the solution. The architecture must match the one the solution was generated for (the default is the host's architecture):
-* `store` (default) creates an `.msixupload` file for Partner Center (the Store signs the package)
-* `sideload` creates an unsigned `.msix` file, which has to be signed (e.g. with `signtool`) before it can be installed
-
-The packages are written to `Binaries/Release_StaticCRT/AppPackages`. To build the packaged version manually (e.g. from Visual Studio), pass `/p:EtwpPackaged=true` to MSBuild (or set the `EtwpPackaged` environment variable to `true` before starting Visual Studio, then use the "etwprof GUI (Package)" launch profile).
+By default, the GUI is built unpackaged. The easiest way to build an MSIX package is to run `Misc/CreateReleasePackages.py`, though this will build all architectures and also portable packages.
