@@ -3,6 +3,8 @@
 
 #include <windows.h>
 
+#include <optional>
+
 #include "IProfiler.hpp"
 
 #include "Utility/Macros.hpp"
@@ -38,6 +40,9 @@ public:
     virtual bool EnableProvider (const ProviderInfo& providerInfo) = 0;
 
     virtual uint32_t GetNumberOfProfiledProcesses () = 0;
+
+    // Number of events lost by ETW during profiling; only available after profiling finished, if it can be determined
+    virtual std::optional<ULONG> GetEventsLost () = 0;
 };
 
 bool operator== (const IETWBasedProfiler::ProviderInfo& lhs, const IETWBasedProfiler::ProviderInfo& rhs);

@@ -60,12 +60,15 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Spacing="8">
-                    <InfoBar Severity="Success" IsOpen="{x:Bind VM.IsSuccess, Mode=OneWay}"
+                    <InfoBar Severity="{x:Bind VM.SuccessSeverity, Mode=OneWay}" IsOpen="{x:Bind VM.IsSuccess, Mode=OneWay}"
                              Title="{x:Bind VM.ResultTitle, Mode=OneWay}" CloseButtonClick="ResultInfoBar_CloseButtonClick">
                         <InfoBar.Content>
                             <StackPanel Spacing="8" Margin="0,0,0,12">
                                 <TextBlock Text="{x:Bind VM.ResultMessage, Mode=OneWay}" FontFamily="{StaticResource MonoFontFamily}"
                                            FontSize="12" TextTrimming="CharacterEllipsis" IsTextSelectionEnabled="True" />
+                                <TextBlock TextWrapping="Wrap" Visibility="{x:Bind local:Bind.VisibleIf(VM.HasLostEvents), Mode=OneWay}">
+                                    <Run Text="{x:Bind VM.LostEventsTitle, Mode=OneWay}" FontWeight="SemiBold" /><Run Text=": " /><Run Text="{x:Bind VM.LostEventsMessage}" />
+                                </TextBlock>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <Button Content="Open" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind VM.OpenTraceCommand}" />
                                     <Button Content="Install WPA" Command="{x:Bind VM.InstallWpaCommand}"

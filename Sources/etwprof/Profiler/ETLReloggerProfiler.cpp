@@ -178,6 +178,11 @@ uint32_t ETLReloggerProfiler::GetNumberOfProfiledProcesses ()
     return 1;
 }
 
+std::optional<ULONG> ETLReloggerProfiler::GetEventsLost ()
+{
+    return std::nullopt;    // There is no real-time ETW session
+}
+
 void ETLReloggerProfiler::StopImpl ()
 {
     if (ETWP_ERROR (!m_profiling))
