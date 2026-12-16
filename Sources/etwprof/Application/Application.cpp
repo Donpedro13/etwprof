@@ -634,6 +634,13 @@ bool Application::DoProfile ()
         return false;
     }
 
+    if (const std::optional<ULONG> eventsLost = m_pProfiler->GetEventsLost (); !eventsLost.has_value ())
+        Log (LogSeverity::Debug, L"Number of lost events is unknown");
+    else if (*eventsLost > 0)
+        Log (LogSeverity::Warning, L"Events lost during profiling: " + std::to_wstring (*eventsLost));
+    else
+        Log (LogSeverity::Debug, L"No events were lost during profiling");
+
     // 7z-compress output file, if needed
     if (m_args.compressionMode == ApplicationArguments::CompressionMode::SevenZip) {
         if (PathExists (finalOutputPath)) {

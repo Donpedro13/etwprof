@@ -33,6 +33,8 @@ bool CombinedETWSession::Start ()
     if (ETWP_ERROR (m_started))
         return true;
 
+    m_eventsLost.reset ();
+
     // On Windows 8 and later, there can be more than one kernel logger, and with custom session names (but an extra
     //   flag, EVENT_TRACE_SYSTEM_LOGGER_MODE has to be present; yeah, not that it took me days to figure that out...)
     m_started = StartRealTimeETWSession (m_name,
@@ -49,7 +51,10 @@ bool CombinedETWSession::Stop ()
     if (ETWP_ERROR (!m_started))
         return true;
 
+    // On success, ControlTrace fills in the final session statistics
     m_started = !StopETWSession (m_handle, m_name, m_properties.get ());
+    if (!m_started)
+        m_eventsLost = m_properties->EventsLost;
 
     return !m_started;
 }
@@ -57,6 +62,11 @@ bool CombinedETWSession::Stop ()
 TRACEHANDLE CombinedETWSession::GetNativeHandle () const
 {
     return m_handle;
+}
+
+std::optional<ULONG> CombinedETWSession::GetEventsLost () const
+{
+    return m_eventsLost;
 }
 
 bool CombinedETWSession::EnableProvider (LPCGUID pProviderID,

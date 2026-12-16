@@ -2,11 +2,12 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Security.AccessControl;
 using System.Security.Principal;
+using System.Text.RegularExpressions;
 using EtwprofGui.Interop;
 
 namespace EtwprofGui.Model;
 
-public sealed record ProfileResult(int ExitCode, string? TracePath, string LogPath, string Log)
+public sealed record ProfileResult(int ExitCode, string? TracePath, string LogPath, string Log, ulong? EventsLost = null)
 {
     public bool Succeeded => ExitCode == 0;
 }
@@ -116,6 +117,14 @@ public sealed class EtwprofRun : IDisposable
         return string.Join(Environment.NewLine, lines);
     }
 
+    private static readonly Regex s_eventsLostRegex = new(@"^WARNING: Events lost during profiling: (\d+)", RegexOptions.Multiline);
+
+    public static ulong? ParseEventsLost(string log)
+    {
+        var match = s_eventsLostRegex.Match(log);
+        return match.Success && ulong.TryParse(match.Groups[1].ValueSpan, out var n) && n > 0 ? n : null;
+    }
+
     public async Task<ProfileResult> WaitAsync()
     {
         await m_process.WaitForExitAsync();
@@ -123,8 +132,9 @@ public sealed class EtwprofRun : IDisposable
 
         if (exitCode == 0)
         {
+            var eventsLost = ParseEventsLost(ReadLog());
             TryDelete(m_logPath);
-            return new ProfileResult(0, FindTrace(), m_logPath, "");
+            return new ProfileResult(0, FindTrace(), m_logPath, "", eventsLost);
         }
 
         return new ProfileResult(exitCode, null, m_logPath, ReadLog());

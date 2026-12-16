@@ -238,6 +238,13 @@ uint32_t ETWProfiler::GetNumberOfProfiledProcesses ()
     return m_originalTargets.GetWaitingSize () + m_additionalTargets.GetWaitingSize ();
 }
 
+std::optional<ULONG> ETWProfiler::GetEventsLost ()
+{
+    LockableGuard lockGuard (&m_lock);
+
+    return m_ETWSession->GetEventsLost ();
+}
+
 unsigned int ETWProfiler::ProfileHelper (void* instance)
 {
     ETWProfiler* pInstance = static_cast<ETWProfiler*> (instance);
