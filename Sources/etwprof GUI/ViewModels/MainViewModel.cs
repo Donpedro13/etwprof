@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.Input;
 using EtwprofGui.Interop;
 using EtwprofGui.Model;
 using Microsoft.UI.Dispatching;
+using Microsoft.UI.Xaml.Controls;
 
 namespace EtwprofGui.ViewModels;
 
@@ -396,6 +397,19 @@ public sealed partial class MainViewModel : ObservableObject
     public bool IsSuccess => Result == ResultKind.Success;
     public bool IsFailure => Result == ResultKind.Failure;
 
+    // Lost events (successful runs only)
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLostEvents), nameof(LostEventsTitle), nameof(SuccessSeverity))]
+    public partial ulong? EventsLost { get; private set; }
+
+    public bool HasLostEvents => EventsLost is > 0;
+    public string LostEventsTitle => EventsLost is { } n ? $"{n:N0} event{(n == 1 ? "" : "s")} lost" : "";
+    public string LostEventsMessage =>
+        "Try reducing the set of and/or the frequency of events, choose a different and/or faster drive for the trace save location, stop I/O intensive programs.";
+
+    // The success panel turns into a warning if events were lost
+    public InfoBarSeverity SuccessSeverity => HasLostEvents ? InfoBarSeverity.Warning : InfoBarSeverity.Success;
+
     private ProfileResult? m_lastResult;
     private bool m_lastRunFromLink;
     private LogLevel m_lastRunLogLevel;
@@ -403,6 +417,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void ShowResult(ProfileResult r)
     {
         m_lastResult = r;
+        EventsLost = r.Succeeded ? r.EventsLost : null;
         if (r.Succeeded)
         {
             ResultTitle = r.TracePath is not null && File.Exists(r.TracePath)

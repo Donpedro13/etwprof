@@ -37,6 +37,8 @@ public:
 
     virtual uint32_t GetNumberOfProfiledProcesses () override;
 
+    virtual std::optional<ULONG> GetEventsLost () override;
+
 private:
     // See the comment in ETLProfiler.hpp as for why we need two locks
     CriticalSection m_lock;         // Lock guarding everything, except m_result and m_errorFromWorkerThread

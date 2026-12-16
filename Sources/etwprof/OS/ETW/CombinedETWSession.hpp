@@ -24,6 +24,8 @@ public:
 
     virtual TRACEHANDLE GetNativeHandle () const override;
 
+    virtual std::optional<ULONG> GetEventsLost () const override;
+
     virtual bool EnableProvider (LPCGUID pProviderID,
                                  bool collectStacks,
                                  UCHAR level = TRACE_LEVEL_VERBOSE,
@@ -42,6 +44,8 @@ protected:
     std::wstring m_name;
     
     bool m_started;
+
+    std::optional<ULONG> m_eventsLost;
 };
 
 }   // namespace ETWP

@@ -5,6 +5,7 @@
 #include <windows.h>
 #include <evntrace.h>
 
+#include <optional>
 #include <string>
 
 #include "Utility/Macros.hpp"
@@ -23,6 +24,9 @@ public:
     virtual bool Stop () = 0;
 
     virtual TRACEHANDLE GetNativeHandle () const = 0;
+
+    // Only available after the session was successfully stopped
+    virtual std::optional<ULONG> GetEventsLost () const = 0;
 
     virtual ~IETWSession ();
 };

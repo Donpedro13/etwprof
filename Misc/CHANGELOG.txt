@@ -3,6 +3,7 @@ Features:
 - Added etwprof GUI, a graphical frontend for etwprof
 - Added the --stopevent option: profiling stops when the given named event is signaled
 - Added the --logfile option: etwprof's output is written to the given file
+- A warning is emitted if ETW lost events during profiling (etwprof GUI shows it after tracing as well)
 
 Miscellaneous:
 - Visual Studio 2026 (and CMake 4.2) is now required for building

@@ -58,6 +58,8 @@ public:
 
     virtual uint32_t GetNumberOfProfiledProcesses () override;
 
+    virtual std::optional<ULONG> GetEventsLost () override;
+
 private:
     using ProviderInfos = std::vector<IETWBasedProfiler::ProviderInfo>;
 
