@@ -315,7 +315,7 @@ void Application::PrintLogo () const
 {
 	PrintVersion ();
 
-    COut () << L"Copyright (c) 2025 " << FgColorWhite << L"P\u00E9ter \u00C9sik" <<
+    COut () << L"Copyright (c) 2026 " << FgColorWhite << L"P\u00E9ter \u00C9sik" <<
         ColorReset << L" - " << FgColorWhite << L"https://peteronprogramming.wordpress.com/" << ColorReset << Endl;
 
     COut () << L"See LICENSE.txt for license details" << Endl << Endl;

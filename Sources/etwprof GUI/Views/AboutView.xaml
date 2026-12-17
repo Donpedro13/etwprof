@@ -78,7 +78,7 @@
                     <FontIcon Glyph="&#xE77B;" FontSize="20" />
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                         <TextBlock Text="Author" Style="{StaticResource CardTitleStyle}" />
-                        <TextBlock Text="Péter Ésik · © 2025" Style="{StaticResource CardDescriptionStyle}" />
+                        <TextBlock Text="Péter Ésik · © 2026" Style="{StaticResource CardDescriptionStyle}" />
                     </StackPanel>
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
                         <Button Click="OpenBlog_Click" AutomationProperties.Name="Open blog">

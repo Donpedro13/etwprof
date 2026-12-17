@@ -31,7 +31,7 @@
     <Product>etwprof GUI</Product>
     <Description>etwprof GUI</Description>
     <Authors>Péter Ésik</Authors>
-    <Copyright>© 2025 Péter Ésik</Copyright>
+    <Copyright>© 2026 Péter Ésik</Copyright>
 
     <!-- Build output goes next to etwprof's (Binaries\<configuration>_<platform>, see CMakeLists.txt), into a subdirectory -->
     <EtwpBinariesDir>$(MSBuildThisFileDirectory)..\..\Binaries\$(Configuration)_$(Platform)\</EtwpBinariesDir>
