@@ -12,6 +12,13 @@
 
 namespace ETWP {
 
+struct ETWSessionBufferInfo {
+    ULONG bufferSizeKB;
+    ULONG minimumBuffers;
+    ULONG maximumBuffers;
+    ULONG freeBuffers;
+};
+
 class IETWSession {
 public:
     ETWP_DISABLE_COPY_AND_MOVE (IETWSession);
@@ -24,6 +31,9 @@ public:
     virtual bool Stop () = 0;
 
     virtual TRACEHANDLE GetNativeHandle () const = 0;
+
+    // Only available while the session is running
+    virtual std::optional<ETWSessionBufferInfo> GetBufferInfo () const = 0;
 
     // Only available after the session was successfully stopped
     virtual std::optional<ULONG> GetEventsLost () const = 0;
