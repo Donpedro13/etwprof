@@ -323,6 +323,15 @@ void ETWProfiler::Profile ()
             return;
         }
 
+        if (const std::optional<ETWSessionBufferInfo> bufferInfo = m_ETWSession->GetBufferInfo ();
+            bufferInfo.has_value ())
+        {
+            Log (LogSeverity::Debug, L"ETW session buffer size: " + std::to_wstring (bufferInfo->bufferSizeKB) + L" KB");
+            Log (LogSeverity::Debug, L"ETW session minimum buffers: " + std::to_wstring (bufferInfo->minimumBuffers));
+            Log (LogSeverity::Debug, L"ETW session maximum buffers: " + std::to_wstring (bufferInfo->maximumBuffers));
+            Log (LogSeverity::Debug, L"ETW session free buffers: " + std::to_wstring (bufferInfo->freeBuffers));
+        }
+
         OnExit etwSessionDestroyer ([&]() {
             // We could exit ETWProfiler::Profile when the lock is unowned, so we need this
             LockableGuard guard (&m_lock);

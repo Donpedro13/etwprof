@@ -9,7 +9,7 @@
 namespace ETWP {
 
 class CombinedETWSession : public IUserETWSession,
-                              public IKernelETWSession {
+                           public IKernelETWSession {
 public:
     ETWP_DISABLE_COPY_AND_MOVE (CombinedETWSession);
 
@@ -23,6 +23,8 @@ public:
     virtual bool Stop () override;
 
     virtual TRACEHANDLE GetNativeHandle () const override;
+
+    virtual std::optional<ETWSessionBufferInfo> GetBufferInfo () const override;
 
     virtual std::optional<ULONG> GetEventsLost () const override;
 
