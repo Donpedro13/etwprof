@@ -64,6 +64,17 @@ TRACEHANDLE CombinedETWSession::GetNativeHandle () const
     return m_handle;
 }
 
+std::optional<ETWSessionBufferInfo> CombinedETWSession::GetBufferInfo () const
+{
+    if (ETWP_ERROR (!m_started))
+        return std::nullopt;
+
+    return ETWSessionBufferInfo { m_properties->BufferSize,
+                                  m_properties->MinimumBuffers,
+                                  m_properties->MaximumBuffers,
+                                  m_properties->FreeBuffers };
+}
+
 std::optional<ULONG> CombinedETWSession::GetEventsLost () const
 {
     return m_eventsLost;
