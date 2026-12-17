@@ -28,8 +28,10 @@
     <Version>$(EtwpVersion)</Version>
     <FileVersion>$(EtwpVersion).0</FileVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
-    <Product>etwprof GUI</Product>
-    <Description>etwprof GUI</Description>
+    <!-- AssemblyTitle is the FileDescription of the version resource (it would default to AssemblyName) -->
+    <AssemblyTitle>etwprof</AssemblyTitle>
+    <Product>etwprof</Product>
+    <Description>etwprof</Description>
     <Authors>Péter Ésik</Authors>
     <Copyright>© 2026 Péter Ésik</Copyright>
 

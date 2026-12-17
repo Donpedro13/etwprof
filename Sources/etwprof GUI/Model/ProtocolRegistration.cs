@@ -43,7 +43,7 @@ public static class ProtocolRegistration
         // Replace any previous registration (e.g. of a moved folder) completely
         Registry.CurrentUser.DeleteSubKeyTree(KeyPath, throwOnMissingSubKey: false);
         using var key = Registry.CurrentUser.CreateSubKey(KeyPath);
-        key.SetValue(null, "URL:etwprof GUI link");
+        key.SetValue(null, "URL:etwprof link");
         key.SetValue("URL Protocol", "");
         using (var icon = key.CreateSubKey("DefaultIcon"))
             icon.SetValue(null, $"\"{ExePath}\",0");

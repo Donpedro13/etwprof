@@ -14,7 +14,7 @@
     Version="@major_version@.@minor_version@.@patch_version@.0" />
 
   <Properties>
-    <DisplayName>etwprof GUI</DisplayName>
+    <DisplayName>etwprof</DisplayName>
     <PublisherDisplayName>Péter Ésik</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
