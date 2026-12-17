@@ -13,7 +13,7 @@ public sealed partial class LinkPromptDialog : ContentDialog
         InitializeComponent();
 
         Title = $"Profile {link.TargetName}?";
-        IntroText.Text = $"A link asked etwprof GUI to profile {link.TargetName}. " + (instanceCount == 1
+        IntroText.Text = $"A link asked etwprof to profile {link.TargetName}. " + (instanceCount == 1
             ? "1 instance is running."
             : $"{instanceCount} instances are running; all of them will be profiled.");
         OutputFolderBox.Text = options.OutputDirectory;
