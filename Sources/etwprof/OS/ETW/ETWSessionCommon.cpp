@@ -26,6 +26,12 @@ bool StartRealTimeETWSession (const std::wstring& name,
     pProperties->Wnode.ClientContext = 1;   // Use the default (QueryPerformanceCounter)
     pProperties->Wnode.Flags = WNODE_FLAG_TRACED_GUID;
 
+    // Default is 64. WPR uses 1024, in all cases (only the number of min./max. buffers seem
+    //   to change with different configurations).
+    // I have several cases where with defaults, events are consistently lost, but not with 1024.
+	// Might require fine-tuning later, but if it's good enough for WPR, it should be good enough for us...
+    pProperties->BufferSize = 1024;
+
     pProperties->LogFileMode = logFileMode;
     pProperties->LoggerNameOffset = sizeof (EVENT_TRACE_PROPERTIES);
     pProperties->LogFileNameOffset = 0;
