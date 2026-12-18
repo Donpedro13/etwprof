@@ -3,8 +3,10 @@
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
-  IgnorableNamespaces="uap rescap">
+  IgnorableNamespaces="uap uap5 desktop4 rescap">
 
   <!-- Name and Publisher are placeholders; replace them with the values from Partner Center once the app name is
        reserved (the Store re-signs uploaded packages anyway). -->
@@ -33,7 +35,7 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
-        DisplayName="etwprof GUI"
+        DisplayName="etwprof"
         Description="Graphical frontend for etwprof, the ETW-based sampling profiler"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
@@ -44,9 +46,31 @@
         <!-- etwprof:// links (one-click attach profiling, see Usage.md). Registered on install, removed on uninstall. -->
         <uap:Extension Category="windows.protocol">
           <uap:Protocol Name="etwprof">
-            <uap:DisplayName>etwprof GUI</uap:DisplayName>
+            <uap:DisplayName>etwprof</uap:DisplayName>
           </uap:Protocol>
         </uap:Extension>
+      </Extensions>
+    </Application>
+    <!-- etwprof (CLI), not shown in the Start menu. The execution alias puts it on the PATH (via
+         %LOCALAPPDATA%\Microsoft\WindowsApps), so "etwprof" can be run from any (elevated) console. -->
+    <Application Id="Cli"
+      Executable="etwprof.exe"
+      EntryPoint="Windows.FullTrustApplication"
+      desktop4:Subsystem="console"
+      desktop4:SupportsMultipleInstances="true">
+      <uap:VisualElements
+        AppListEntry="none"
+        DisplayName="etwprof (command line)"
+        Description="ETW-based sampling profiler"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <uap5:Extension Category="windows.appExecutionAlias">
+          <uap5:AppExecutionAlias desktop4:Subsystem="console">
+            <uap5:ExecutionAlias Alias="etwprof.exe" />
+          </uap5:AppExecutionAlias>
+        </uap5:Extension>
       </Extensions>
     </Application>
   </Applications>
