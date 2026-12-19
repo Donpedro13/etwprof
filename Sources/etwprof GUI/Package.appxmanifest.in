@@ -8,11 +8,12 @@
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap uap5 desktop4 rescap">
 
-  <!-- Name and Publisher are placeholders; replace them with the values from Partner Center once the app name is
-       reserved (the Store re-signs uploaded packages anyway). -->
+  <!-- Name and Publisher are the identity reserved in Partner Center (they must match it exactly, the Store signs the
+       uploaded packages with this publisher). The sideload packages are repacked with the publisher set to the subject
+       of their signing certificate (see Misc/CreateReleasePackages.py). -->
   <Identity
-    Name="etwprof.GUI"
-    Publisher="CN=etwprof"
+    Name="Ptersik.etwprof"
+    Publisher="CN=FB848E85-3CC7-42EA-B990-539BB2BEC28F"
     Version="@major_version@.@minor_version@.@patch_version@.0" />
 
   <Properties>
