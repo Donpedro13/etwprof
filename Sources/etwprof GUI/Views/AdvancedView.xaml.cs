@@ -15,6 +15,7 @@ public sealed partial class AdvancedView : UserControl, INotifyPropertyChanged
 {
     public AdvancedView()
     {
+        m_rootPointerPressedHandler = Root_PointerPressed;
         InitializeComponent();
         VM.PropertyChanged += (_, e) =>
         {
@@ -29,6 +30,52 @@ public sealed partial class AdvancedView : UserControl, INotifyPropertyChanged
         LayoutAnimations.FixFirstExpand(ProvidersExpander);
         if (!IsPackaged)
             Loaded += (_, _) => SyncLinkToggle();
+        Loaded += (_, _) => HookRootPointerPressed();
+        Unloaded += (_, _) => UnhookRootPointerPressed();
+    }
+
+    // The suggestion list only closes when the box loses focus, which doesn't happen when clicking on an empty area.
+    // Listen on the whole window, as such clicks can land outside this view, too.
+    private UIElement? m_pointerRoot;
+    private readonly PointerEventHandler m_rootPointerPressedHandler;
+
+    private void HookRootPointerPressed()
+    {
+        UnhookRootPointerPressed();
+        m_pointerRoot = XamlRoot?.Content;
+        m_pointerRoot?.AddHandler(PointerPressedEvent, m_rootPointerPressedHandler, true);
+    }
+
+    private void UnhookRootPointerPressed()
+    {
+        m_pointerRoot?.RemoveHandler(PointerPressedEvent, m_rootPointerPressedHandler);
+        m_pointerRoot = null;
+    }
+
+    // Clicks inside the open list don't get here, as popups are not part of the window content's tree
+    private void Root_PointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        if (XamlRoot == null)
+            return;
+        for (var d = FocusManager.GetFocusedElement(XamlRoot) as DependencyObject; d != null; d = VisualTreeHelper.GetParent(d))
+        {
+            if (d is AutoSuggestBox { IsSuggestionListOpen: true } box)
+            {
+                if (!IsWithin(e.OriginalSource as DependencyObject, box))
+                    box.IsSuggestionListOpen = false;
+                return;
+            }
+        }
+    }
+
+    private static bool IsWithin(DependencyObject? d, DependencyObject ancestor)
+    {
+        for (; d != null; d = VisualTreeHelper.GetParent(d))
+        {
+            if (d == ancestor)
+                return true;
+        }
+        return false;
     }
 
     public bool IsPackaged => ProtocolRegistration.IsPackaged;
@@ -194,15 +241,8 @@ public sealed partial class AdvancedView : UserControl, INotifyPropertyChanged
     }
 
     // Keyboard focus is on the TextBox inside the AutoSuggestBox, not on the box itself
-    private static bool HasFocusWithin(UIElement element)
-    {
-        for (var d = FocusManager.GetFocusedElement(element.XamlRoot) as DependencyObject; d != null; d = VisualTreeHelper.GetParent(d))
-        {
-            if (d == element)
-                return true;
-        }
-        return false;
-    }
+    private static bool HasFocusWithin(UIElement element) =>
+        IsWithin(FocusManager.GetFocusedElement(element.XamlRoot) as DependencyObject, element);
 
     // WORKAROUND: a windowed dropdown keeps the DPI scale of the monitor it was first opened on, so it is blurry after
     // moving the window to a monitor with a different scale. Rendering it inside the window avoids that.
