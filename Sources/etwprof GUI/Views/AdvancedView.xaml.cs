@@ -178,8 +178,8 @@ public sealed partial class AdvancedView : UserControl, INotifyPropertyChanged
             RequestedTheme = ActualTheme,
             Title = "Are you sure?",
             Content = "This will reset all preferences, tracing options, and delete recent sessions.",
-            PrimaryButtonText = Interop.NativeMethods.YesText,
-            CloseButtonText = Interop.NativeMethods.NoText,
+            PrimaryButtonText = "Yes",
+            CloseButtonText = "No",
             DefaultButton = ContentDialogButton.Primary,
         };
         if (await dialog.ShowAsync() == ContentDialogResult.Primary)

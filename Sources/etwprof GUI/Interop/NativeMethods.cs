@@ -131,35 +131,6 @@ internal static class NativeMethods
         return AssocQueryStringW(ASSOCF_INIT_IGNOREUNKNOWN, ASSOCSTR_FRIENDLYAPPNAME, extension, null, null, ref length) >= 0;
     }
 
-    // System message box button labels -------------------------------------------------------------------------------
-
-    private const uint IDYES = 6;
-    private const uint IDNO = 7;
-
-    // Exported by user32 since Windows XP; takes a button ID minus one, returns a string owned by user32
-    [DllImport("user32.dll")]
-    private static extern IntPtr MB_GetString(uint id);
-
-    public static string YesText => MessageBoxButtonText(IDYES, "Yes");
-    public static string NoText => MessageBoxButtonText(IDNO, "No");
-
-    // The labels contain an access key, as "&Yes", or as "はい(&Y)" in some languages
-    private static string MessageBoxButtonText(uint id, string fallback)
-    {
-        try
-        {
-            var text = Marshal.PtrToStringUni(MB_GetString(id - 1));
-            if (string.IsNullOrWhiteSpace(text))
-                return fallback;
-            text = System.Text.RegularExpressions.Regex.Replace(text, @"\s*\(&.\)$", "");
-            return text.Replace("&&", "\0").Replace("&", "").Replace("\0", "&");
-        }
-        catch (Exception e) when (e is EntryPointNotFoundException or DllNotFoundException)
-        {
-            return fallback;
-        }
-    }
-
     // Packaging --------------------------------------------------------------------------------------------------------
 
     private const int APPMODEL_ERROR_NO_PACKAGE = 15700;
