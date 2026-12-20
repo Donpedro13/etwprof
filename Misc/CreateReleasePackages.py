@@ -11,7 +11,7 @@ then etwprof and etwprof GUI are built into Binaries/<configuration>_<architectu
 With input directories (build output directories, e.g. Binaries/Release_StaticCRT_x64), they are packaged as they are.
 All inputs must have the same configuration and version, and different architectures.
 
-Only the files needed by end users are packaged (test helpers, etc. are left out). Packages created (into a "Release"
+Only the files needed by end users are packaged (test helpers, etc. are left out). Packages created (into a "Packages"
 directory next to the (first) input directory by default; its previous contents are deleted):
   * Portable: a zip file per architecture with etwprof (CLI) and etwprof GUI (unpackaged), including the PDBs
   * MSIX (sideload): etwprof GUI as an .msix package (one architecture) or .msixbundle (more architectures), signed if a
@@ -373,7 +373,7 @@ class MsixPackage:
         self.build = build
         self.msix = msix
         self.appxsym = appxsym
-        self.name = f"etwprof-GUI-{build.version}-{build.architecture}"
+        self.name = f"etwprof-{build.version}-{build.architecture}"
 
 
 def extract_msix(msix: Path, destination: Path) -> None:
@@ -453,7 +453,7 @@ def create_sideload_package(packages: list[MsixPackage], version: str, output_di
         if signer is not None:
             signer.sign(msix)
     else:
-        create_msix_bundle(packages, version, msix_dir / f"etwprof-GUI-{version}.msixbundle", staging_dir, signer)
+        create_msix_bundle(packages, version, msix_dir / f"etwprof-{version}.msixbundle", staging_dir, signer)
     if signer is None:
         log("No certificate was specified, the sideload MSIX package is unsigned")
 
@@ -468,10 +468,10 @@ def create_store_package(packages: list[MsixPackage], version: str, output_dir: 
         content_name = f"{packages[0].name}.msix"
         upload = store_dir / f"{packages[0].name}.msixupload"
     else:
-        content_name = f"etwprof-GUI-{version}.msixbundle"
+        content_name = f"etwprof-{version}.msixbundle"
         content = staging_dir / content_name
         create_msix_bundle(packages, version, content, staging_dir, None)
-        upload = store_dir / f"etwprof-GUI-{version}.msixupload"
+        upload = store_dir / f"etwprof-{version}.msixupload"
     log(f"Creating {upload}...")
     with zipfile.ZipFile(upload, "w", zipfile.ZIP_DEFLATED) as upload_zip:
         upload_zip.write(content, content_name)
@@ -536,7 +536,7 @@ def main() -> int:
     parser.add_argument("--arch", nargs="+", choices=ARCHITECTURES, help="Architectures to build (default: all)")
     parser.add_argument("--regenerate", action="store_true", help="Regenerate the solutions before building")
     parser.add_argument("--output", type=Path,
-                        help="Output directory (default: \"Release\" next to the (first) input directory)")
+                        help="Output directory (default: \"Packages\" next to the (first) input directory)")
     signing = parser.add_mutually_exclusive_group()
     signing.add_argument("--sign", nargs="?", const=DEFAULT_SIGNING_THUMBPRINT, metavar="THUMBPRINT",
                          help="Sign the shipped binaries (in place in the input directories) and the sideload MSIX "
@@ -589,7 +589,7 @@ def main() -> int:
             input_dirs = [build_solution(msbuild, configuration, arch, args.regenerate) for arch in architectures]
 
         builds = load_builds(input_dirs)
-        output_dir = (args.output or input_dirs[0].parent / "Release").resolve()
+        output_dir = (args.output or input_dirs[0].parent / "Packages").resolve()
         log(f"Packaging etwprof {builds[0].version} ({builds[0].configuration}, "
             f"{', '.join(b.architecture for b in builds)}) into {output_dir}")
         for build in builds:
