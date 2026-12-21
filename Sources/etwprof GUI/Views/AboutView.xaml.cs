@@ -68,6 +68,13 @@ public sealed partial class AboutView : UserControl
         HeroTags.Children.Add(MakeTag("Version " + info.Version));
     }
 
+    private void HeroText_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (Math.Abs(HeroLogo.Height - e.NewSize.Height) < 0.5)
+            return;
+        HeroLogo.Width = HeroLogo.Height = e.NewSize.Height;
+    }
+
     private static string? Detail(EtwprofInfo info, string key) =>
         info.Details.FirstOrDefault(d => d.Key.Equals(key, StringComparison.OrdinalIgnoreCase)).Value;
 
