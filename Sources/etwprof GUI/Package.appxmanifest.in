@@ -23,8 +23,8 @@
   </Properties>
 
   <Dependencies>
-    <!-- 10.0.19041.0 is needed for the allowElevation capability -->
-    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+    <!-- 10.0.17763.0 (1809) is the minimum for the Windows App SDK and the allowElevation capability -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0"  MaxVersionTested="10.0.26100.0" />
   </Dependencies>
 
   <Resources>
