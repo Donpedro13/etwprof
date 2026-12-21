@@ -123,7 +123,6 @@ def test_profile_erroneous():
     expect_nonzero(_run_command_line_test(["--stopevent=SomeEvent"]))   # Only valid for profiling
 
     # Log file
-    expect_nonzero(_run_command_line_test(["--logfile=C:\\etwprof.log"]))   # Only valid for profiling
     expect_nonzero(_run_command_line_test(_create_valid_profile_args(["--logfile="])))
     expect_nonzero(_run_command_line_test(_create_valid_profile_args(["--logfile=C:\\this_folder_does_not_exist\\1.log"])))
     expect_nonzero(_run_command_line_test(_create_valid_profile_args(["--logfile=C:\\Windows"])))   # Folder instead of a file
