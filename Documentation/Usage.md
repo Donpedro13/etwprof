@@ -89,10 +89,14 @@ Collects events from `Microsoft-Windows-Win32k`, but ignores those **not** match
 * `etwprof profile -t=notepad.exe --outdir=%TMP% --enable=Microsoft-Windows-Win32k:~0x10000000:'stack'+Microsoft-Windows-RPC+37f342ed-e45c-4b26-b3fe-450af9817fcd:0xff`
 Enables various providers with various options.
 
-etwprof GUI links
+etwprof GUI
 ----------
 
-etwprof GUI handles `etwprof:` links, which make one-click profiling possible (e.g. from a bug report, a wiki page or a support ticket). Clicking a link opens a new etwprof GUI window, which asks for confirmation (and lets the user choose the output folder) before profiling is started. Links can only *attach* to processes that are already running, by name. Launching processes, specifying PIDs, or passing arbitrary etwprof arguments is not possible.
+etwprof GUI is an application providing convenient access to etwprof's most features.
+
+### Links
+
+etwprof GUI handles `etwprof://` links, which makes one-click profiling possible (e.g. from a bug report, a wiki page or a support ticket). Clicking a link opens a new etwprof GUI window, which asks for confirmation (and lets the user choose the output folder) before profiling is started. Links can only *attach* to processes that are already running, by name. Launching processes, specifying PIDs, or passing arbitrary etwprof arguments is not possible.
 
 ```
 etwprof://profile/<process name>[?<parameter>=<value>[&<parameter>=<value>...]]

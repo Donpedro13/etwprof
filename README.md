@@ -11,7 +11,7 @@ This profiler has the following design goals:
 
 Unlike Microsoft provided ETW-based performance profilers (such as [xperf](https://docs.microsoft.com/en-us/previous-versions/windows/it-pro/windows-8.1-and-8/hh162920(v=win.10)), [Windows Performance Recorder](https://docs.microsoft.com/en-us/windows-hardware/test/wpt/windows-performance-recorder), etc.), etwprof performs filtering, so sampled profile data relevant only to the target processes are saved. This results in much smaller `.etl` output files compared to other ETW-based tools.
 
-There is also a GUI frontend available for convenience.
+There is also a [GUI application](Documentation/Usage.md#etwprof-gui) (`etwprofGUI.exe`) available for convenience.
 
 Usage
 ----------
@@ -20,7 +20,7 @@ etwprof is a command line tool. To profile (already running) processes, launch e
 
 `etwprof profile -t=notepad.exe --outdir=%USERPROFILE% -m`
 
-While profiling is in progress, you should see a colorful, spinning progress indicator:
+While profiling is in progress, you should see a colored, spinning progress indicator:
 
 ![Profile feedback](Documentation/profile_feedback.png "Profile feedback")
 
@@ -37,7 +37,7 @@ System requirements
 
 etwprof requires no 3rd party installations (no Visual Studio redistributable, no Windows SDK, etc.).
 
-At least Windows 10 (TODO any specific version?) is required for this program to operate.
+At least Windows 10 (CLI: any version, GUI: at least 1809) is required for this program to operate.
 
 Only 64-bit OSes are supported at this time (profiling of 32-bit *processes* a.k.a. WoW64 is supported, however).
 
