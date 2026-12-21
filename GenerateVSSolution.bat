@@ -36,6 +36,8 @@ GOTO exit
 IF EXIST "%~dp0IDE\%~1" rd /S /Q "%~dp0IDE\%~1" || EXIT /B 1
 mkdir "%~dp0IDE\%~1" || EXIT /B 1
 :: Call cmake with the Visual Studio 2026 generator, for the target architecture, and use the host's toolset
+:: MSBuild 18 requires an output path even for CMake's VCTargetsPath probe project
+SET "BaseOutputPath=%~dp0IDE\%~1\CMakeFiles\MSBuild\"
 cmake -G "Visual Studio 18 2026" -A %~1 -T host=%HOST_ARCH% -S "%~dp0." -B "%~dp0IDE\%~1" || EXIT /B 1
 EXIT /B 0
 
