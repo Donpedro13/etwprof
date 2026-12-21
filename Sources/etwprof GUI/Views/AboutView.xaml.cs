@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using EtwprofGui.Model;
 using EtwprofGui.ViewModels;
 using Microsoft.UI.Xaml;
@@ -107,6 +108,17 @@ public sealed partial class AboutView : UserControl
 
     private void OpenGitHub_Click(object sender, RoutedEventArgs e) =>
         MainViewModel.ShellOpen("https://github.com/Donpedro13/etwprof");
+
+    private void OpenDocs_Click(object sender, RoutedEventArgs e)
+    {
+        // Version is e.g. "0.4.1 (x64) [DEBUG BUILD]"; release tags are "v0.4.1"
+        var match = m_info is { Succeeded: true } ? LeadingVersionRegex().Match(m_info.Version) : Match.Empty;
+        var gitRef = match.Success ? "v" + match.Value : "master";
+        MainViewModel.ShellOpen($"https://github.com/Donpedro13/etwprof/blob/{gitRef}/README.md");
+    }
+
+    [GeneratedRegex(@"^\d+(\.\d+)*")]
+    private static partial Regex LeadingVersionRegex();
 
     private void ReportIssue_Click(object sender, RoutedEventArgs e) =>
         MainViewModel.ShellOpen("https://github.com/Donpedro13/etwprof/issues/new");
