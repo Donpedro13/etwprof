@@ -98,7 +98,7 @@ ETWProfiler::~ETWProfiler ()
 
     State        dummy1;
     std::wstring dummy2;
-    if (!IsFinished (&dummy1, &dummy2))
+    if (IsProfiling () && !IsFinished (&dummy1, &dummy2))
         Stop ();
 
     CloseHandles ();

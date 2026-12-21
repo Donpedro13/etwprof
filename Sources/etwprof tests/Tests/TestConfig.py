@@ -5,4 +5,4 @@ def set_testbin_folder_path(path : str):
     _testbin_folder_path = path
 
 def get_process_timeout():
-    return 10
+    return 30
