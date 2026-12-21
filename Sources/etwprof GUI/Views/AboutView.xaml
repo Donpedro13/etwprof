@@ -27,13 +27,19 @@
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Image Source="{ThemeResource AppLogoImage}" Width="96" Height="96" VerticalAlignment="Top" />
-                <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                <!-- Sized to the height of HeroText (see HeroText_SizeChanged), so it spans the title, description and badges -->
+                <Image x:Name="HeroLogo" Source="{ThemeResource AppLogoImage}" Width="96" Height="96" VerticalAlignment="Top" />
+                <StackPanel x:Name="HeroText" Grid.Column="1" Spacing="4" VerticalAlignment="Center" SizeChanged="HeroText_SizeChanged">
                     <TextBlock Text="etwprof" Style="{StaticResource TitleLargeTextBlockStyle}" />
                     <TextBlock Style="{StaticResource BodyLargeTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                TextWrapping="Wrap"
                                Text="Sampling profiler for native Windows applications, based on ETW" />
-                    <StackPanel x:Name="HeroTags" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0" />
+                    <StackPanel x:Name="HeroTags" Orientation="Horizontal" Spacing="8" Margin="0,8,0,0">
+                        <!-- Invisible placeholder reserving the badge row until the real badges are added, so the logo doesn't jump -->
+                        <Border Style="{StaticResource TagStyle}" Opacity="0" AutomationProperties.AccessibilityView="Raw">
+                            <TextBlock Text="Version" Style="{StaticResource CaptionTextBlockStyle}" />
+                        </Border>
+                    </StackPanel>
                 </StackPanel>
             </Grid>
 
