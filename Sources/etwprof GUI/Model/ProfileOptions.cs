@@ -75,6 +75,7 @@ public sealed partial class ProfileOptions : ObservableObject
     }
 
     // --enable value: (GUID|Name|*Name)[:Keywords[:MaxLevel['stack']]][+...]
+    // Keywords may be left empty if a level part follows (e.g. Name::'stack'): etwprof then enables all keywords.
     [JsonIgnore]
     public string ProviderString =>
         string.Join("+", Providers.Where(p => p.Name.Trim().Length > 0).Select(p =>
@@ -82,9 +83,7 @@ public sealed partial class ProfileOptions : ObservableObject
             var s = p.Name.Trim();
             var kw = p.Keywords.Trim();
             bool hasLevelPart = p.Level > 0 || p.Stacks;
-            if (kw.Length == 0 && hasLevelPart)
-                kw = "0xFFFFFFFFFFFFFFFF";
-            if (kw.Length > 0)
+            if (kw.Length > 0 || hasLevelPart)
                 s += ":" + kw;
             if (hasLevelPart)
                 s += ":" + (p.Level > 0 ? p.Level.ToString() : "") + (p.Stacks ? "'stack'" : "");

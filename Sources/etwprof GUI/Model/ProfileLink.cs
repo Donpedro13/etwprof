@@ -225,9 +225,11 @@ public static partial class ProfileLink
     [GeneratedRegex("^(~?)0x([0-9A-Fa-f]{1,16})$")]
     private static partial Regex KeywordsRegex();
 
-    // (Name[:0xKeywords[:Level | :[Level]'stack']])(+...), at most MaxProviders (16) entries
+    // (Name[:0xKeywords[:LevelPart] | ::LevelPart])(+...), where LevelPart is Level | [Level]'stack', at most
+    // MaxProviders (16) entries
+    private const string EnableLevelPattern = "(?:[1-5]|[1-5]?'stack')";
     private const string EnableEntryPattern =
-        ProviderNamePattern + "(?::0x[0-9A-Fa-f]{1,16}(?::(?:[1-5]|[1-5]?'stack'))?)?";
+        ProviderNamePattern + "(?::0x[0-9A-Fa-f]{1,16}(?::" + EnableLevelPattern + ")?|::" + EnableLevelPattern + ")?";
 
     [GeneratedRegex("^" + EnableEntryPattern + @"(?:\+" + EnableEntryPattern + "){0,15}$")]
     private static partial Regex EnableValueRegex();
