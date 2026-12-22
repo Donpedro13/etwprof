@@ -68,6 +68,11 @@ public sealed partial class ProcessListViewModel : ObservableObject
         // Ignore the transient deselection while the list is being reordered
         if (m_syncing)
             return;
+        OnSelectionChanged();
+    }
+
+    private void OnSelectionChanged()
+    {
         AllInstances = false;
         UpdateInstanceCount();
         TargetChanged?.Invoke(this, EventArgs.Empty);
@@ -239,7 +244,12 @@ public sealed partial class ProcessListViewModel : ObservableObject
         }
         else if (keep is not null)
         {
-            SelectedItem = null;
+            // Removing the selected item makes the ListView clear the selection while syncing (which is ignored), so
+            // setting it to null here might not be a change
+            if (SelectedItem is null)
+                OnSelectionChanged();
+            else
+                SelectedItem = null;
         }
     }
 

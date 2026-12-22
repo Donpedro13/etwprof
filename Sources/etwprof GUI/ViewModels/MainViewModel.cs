@@ -301,6 +301,13 @@ public sealed partial class MainViewModel : ObservableObject
 
     private async Task RunAsync(ProfileMode mode, AttachTarget? target, bool fromLink, LogLevel? logLevel = null)
     {
+        // CanStart might be stale (e.g. the selected process has just exited)
+        if (CommandLine.Validate(Options, mode, target) is { } error)
+        {
+            OnOptionsChanged();
+            StartFailed?.Invoke(this, error);
+            return;
+        }
         DismissResult();
         m_lastRunFromLink = fromLink;
         m_lastRunLogLevel = logLevel ?? Options.LogLevel;
