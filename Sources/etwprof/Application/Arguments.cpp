@@ -1,5 +1,7 @@
 #include "Arguments.hpp"
 
+#include <algorithm>
+#include <cwchar>
 #include <regex>
 
 #include "Log/Logging.hpp"
@@ -459,8 +461,19 @@ bool SemaTarget (const ApplicationRawArguments& parsedArgs, ApplicationArguments
         return true;
     }
 
-    // Find out whether the input'd target is a PID or an exe name
-    DWORD result = static_cast<DWORD> (_wtoi64 (parsedArgs.targetValue.c_str ()));
+    // Find out whether the input'd target is a PID or an exe name. Only treat it as a PID if the whole value is a
+    //   number, as process names can start with digits too
+    const std::wstring& targetValue = parsedArgs.targetValue;
+    DWORD result = 0;
+    if (!targetValue.empty () &&
+        targetValue.size () <= 10 &&
+        std::all_of (targetValue.cbegin (), targetValue.cend (), iswdigit))
+    {
+        const unsigned long long value = std::wcstoull (targetValue.c_str (), nullptr, 10);
+        if (value <= MAXDWORD)
+            result = static_cast<DWORD> (value);
+    }
+
     // It's either zero, or invalid. Zero is an invalid PID anyways, so no problem
     if (result == 0) {
         // In case of emulate mode, only PID targeting is valid
