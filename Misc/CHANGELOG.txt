@@ -1,13 +1,23 @@
-=== 0.4 (unreleased) ===
+=== 0.4 ===
 Features:
 - Added etwprof GUI, a graphical frontend for etwprof
 - Added the --stopevent option: profiling stops when the given named event is signaled
 - Added the --logfile option: etwprof's output is written to the given file
-- A warning is emitted if ETW lost events during profiling (etwprof GUI shows it after tracing as well)
+- A warning is emitted if ETW lost events during profiling
+- Added the --version option, which displays detailed version information
+- Added ARM64 support
+- Increased ETW session buffer sizes (same as WPR's), which significantly reduces lost events, especially when context switches are recorded
+
+Bugfixes:
+- Fixed a process name starting with a number being mistaken for a PID
 
 Miscellaneous:
+- Windows 7, 8 and 8.1 are no longer supported; Windows 10 or newer is required
 - Visual Studio 2026 (and CMake 4.2) is now required for building
 - Upgraded 7zr.exe from 23.1.0 to 26.6.0
+- Upgraded kerneltracecontrol.dll to 10.0.26100.4654
+- Fixed building with newer Windows SDKs
+- etwprof is now also distributed as an MSIX package
 
 === 0.3 ===
 Features:
