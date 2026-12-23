@@ -1,4 +1,4 @@
-=== 0.4 ===
+=== 1.0 ===
 Features:
 - Added etwprof GUI, a graphical frontend for etwprof
 - Added the --stopevent option: profiling stops when the given named event is signaled

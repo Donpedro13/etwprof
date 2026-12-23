@@ -30,8 +30,8 @@ ENDIF()
 PROJECT(etwprof)
 
 # Project version (shared by all components)
-SET(major_version 0)
-SET(minor_version 4)
+SET(major_version 1)
+SET(minor_version 0)
 SET(patch_version 0)
 
 # Global CMake configurations
