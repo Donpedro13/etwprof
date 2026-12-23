@@ -68,3 +68,8 @@ License
 ------------
 
 This project is released under the MIT License. Please see [LICENSE.txt](LICENSE.txt) for details.
+
+Privacy
+------------
+
+etwprof does not collect or transmit any personal information. Please see [PRIVACY.md](PRIVACY.md) for details.

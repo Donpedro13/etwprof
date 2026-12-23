@@ -109,12 +109,17 @@ public sealed partial class AboutView : UserControl
     private void OpenGitHub_Click(object sender, RoutedEventArgs e) =>
         MainViewModel.ShellOpen("https://github.com/Donpedro13/etwprof");
 
-    private void OpenDocs_Click(object sender, RoutedEventArgs e)
+    private void OpenDocs_Click(object sender, RoutedEventArgs e) => OpenRepoFile("README.md");
+
+    private void OpenPrivacyPolicy_Click(object sender, RoutedEventArgs e) => OpenRepoFile("PRIVACY.md");
+
+    // Opens the file as of this version's release tag (or master, if the version is unknown)
+    private void OpenRepoFile(string path)
     {
         // Version is e.g. "0.4.1 (x64) [DEBUG BUILD]"; release tags are "v0.4.1"
         var match = m_info is { Succeeded: true } ? LeadingVersionRegex().Match(m_info.Version) : Match.Empty;
         var gitRef = match.Success ? "v" + match.Value : "master";
-        MainViewModel.ShellOpen($"https://github.com/Donpedro13/etwprof/blob/{gitRef}/README.md");
+        MainViewModel.ShellOpen($"https://github.com/Donpedro13/etwprof/blob/{gitRef}/{path}");
     }
 
     [GeneratedRegex(@"^\d+(\.\d+)*")]

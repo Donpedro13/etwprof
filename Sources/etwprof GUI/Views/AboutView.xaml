@@ -134,6 +134,12 @@
                                 <TextBlock Text="Docs" />
                             </StackPanel>
                         </Button>
+                        <Button Click="OpenPrivacyPolicy_Click" AutomationProperties.Name="Open privacy policy">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon Glyph="&#xE72E;" FontSize="14" />
+                                <TextBlock Text="Privacy" />
+                            </StackPanel>
+                        </Button>
                         <Button Click="ReportIssue_Click" AutomationProperties.Name="Report issue">
                             <StackPanel Orientation="Horizontal" Spacing="8">
                                 <FontIcon Glyph="&#xEBE8;" FontSize="14" />
