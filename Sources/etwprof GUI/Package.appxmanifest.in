@@ -32,9 +32,12 @@
   </Resources>
 
   <Applications>
+    <!-- SupportsMultipleInstances is required by the console execution alias of etwprof (CLI) (see below); the GUI is
+         multi-instance anyway -->
     <Application Id="App"
       Executable="$targetnametoken$.exe"
-      EntryPoint="$targetentrypoint$">
+      EntryPoint="$targetentrypoint$"
+      desktop4:SupportsMultipleInstances="true">
       <uap:VisualElements
         DisplayName="etwprof"
         Description="Graphical frontend for etwprof, the ETW-based sampling profiler"
@@ -50,24 +53,13 @@
             <uap:DisplayName>etwprof</uap:DisplayName>
           </uap:Protocol>
         </uap:Extension>
-      </Extensions>
-    </Application>
-    <!-- etwprof (CLI), not shown in the Start menu. The execution alias puts it on the PATH (via
-         %LOCALAPPDATA%\Microsoft\WindowsApps), so "etwprof" can be run from any (elevated) console. -->
-    <Application Id="Cli"
-      Executable="etwprof.exe"
-      EntryPoint="Windows.FullTrustApplication"
-      desktop4:Subsystem="console"
-      desktop4:SupportsMultipleInstances="true">
-      <uap:VisualElements
-        AppListEntry="none"
-        DisplayName="etwprof (command line)"
-        Description="ETW-based sampling profiler"
-        BackgroundColor="transparent"
-        Square150x150Logo="Assets\Square150x150Logo.png"
-        Square44x44Logo="Assets\Square44x44Logo.png" />
-      <Extensions>
-        <uap5:Extension Category="windows.appExecutionAlias">
+        <!-- etwprof (CLI): the execution alias puts it on the PATH (via %LOCALAPPDATA%\Microsoft\WindowsApps), so
+             "etwprof" can be run from any (elevated) console. It is declared here (with its own executable), and not
+             as a separate application, as packages with more than one application don't pass the Store
+             certification. -->
+        <uap5:Extension Category="windows.appExecutionAlias"
+          Executable="etwprof.exe"
+          EntryPoint="Windows.FullTrustApplication">
           <uap5:AppExecutionAlias desktop4:Subsystem="console">
             <uap5:ExecutionAlias Alias="etwprof.exe" />
           </uap5:AppExecutionAlias>
