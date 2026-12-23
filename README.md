@@ -1,6 +1,8 @@
 etwprof
 ==========
 
+[![BuyMeACoffee](https://raw.githubusercontent.com/pachadotdev/buymeacoffee-badges/main/bmc-yellow.svg)](https://buymeacoffee.com/Donpedro13)
+
 etwprof is a lightweight, self-contained sampling profiler for native applications on Windows. It's based on the [Event Tracing for Windows](https://msdn.microsoft.com/en-us/library/windows/desktop/bb968803(v=vs.85).aspx) (ETW) framework.
 
 This profiler has the following design goals:
