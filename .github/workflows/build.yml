@@ -1,0 +1,43 @@
+name: Build
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.configuration }} (${{ matrix.platform }})
+    # The build requires Visual Studio 2026 (see CMakeLists.txt). ARM64 is built natively.
+    runs-on: ${{ matrix.platform == 'ARM64' && 'windows-11-vs2026-arm' || 'windows-2025-vs2026' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [x64, ARM64]
+        configuration: [Analyze_Debug, Analyze_Release, Debug_StaticCRT, Release_StaticCRT]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v3
+        with:
+          vs-version: '[18.0,19.0)'
+          msbuild-architecture: ${{ matrix.platform == 'ARM64' && 'arm64' || 'x64' }}
+
+      - name: Generate solution
+        shell: cmd
+        run: .\GenerateVSSolution.bat ${{ matrix.platform }}
+
+      - name: Build
+        shell: cmd
+        run: msbuild "IDE\${{ matrix.platform }}\etwprof.slnx" -restore -m -nologo -v:minimal -p:Configuration=${{ matrix.configuration }} -p:Platform=${{ matrix.platform }}
